@@ -1,0 +1,57 @@
+// Web preview of Hive Atlas (the real game runs on Reddit as a Devvit app).
+// Same game logic, in-memory storage, anonymous visitors identified by a cookie.
+import { Hono, type Context } from 'hono';
+import { serve } from '@hono/node-server';
+import { serveStatic } from '@hono/node-server/serve-static';
+import { getCookie, setCookie } from 'hono/cookie';
+import { dayOf } from '../shared/days';
+import { archive, dayState, gallery, submit, validDay } from '../server/core/game';
+import { memStore } from './memstore';
+
+const store = memStore();
+const app = new Hono();
+
+function visitor(c: Context) {
+  let id = getCookie(c, 'ha_visitor');
+  if (!id || !/^v[0-9a-f]{8}$/.test(id)) {
+    id = 'v' + Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0');
+    setCookie(c, 'ha_visitor', id, { path: '/', maxAge: 60 * 60 * 24 * 60, sameSite: 'Lax', httpOnly: true });
+  }
+  return { userId: id, username: `web-visitor-${id.slice(1, 5)}` };
+}
+
+app.get('/healthz', (c) => c.text('ok'));
+
+app.get('/api/state', async (c) => {
+  const now = Date.now();
+  const q = Number(c.req.query('day'));
+  const day = validDay(q, dayOf(now)) ? q : dayOf(now);
+  const v = visitor(c);
+  return c.json(await dayState(store, now, day, v.userId, v.username));
+});
+app.post('/api/submit', async (c) => {
+  const v = visitor(c);
+  const r = await submit(store, Date.now(), v.userId, v.username, await c.req.json().catch(() => ({})));
+  if (!r.ok) return c.json({ status: 'error', message: r.message }, r.status as 400);
+  return c.json({ type: 'submit', state: r.state });
+});
+app.get('/api/gallery', async (c) => {
+  const v = visitor(c);
+  const day = Number(c.req.query('day'));
+  if (!validDay(day, dayOf(Date.now()))) return c.json({ status: 'error', message: 'bad day' }, 400);
+  if (!(await store.hGet(`d:${day}:u`, v.userId))) return c.json({ status: 'error', message: 'Play first to see the others.' }, 403);
+  return c.json({ type: 'gallery', day, items: await gallery(store, day, v.userId) });
+});
+app.get('/api/archive', async (c) => {
+  const v = visitor(c);
+  return c.json({ type: 'archive', today: dayOf(Date.now()), items: await archive(store, Date.now(), v.userId) });
+});
+app.post('/api/share', (c) => c.json({ type: 'share', ok: false, message: 'Sharing to comments works in the Reddit version.' }));
+app.post('/api/flair', (c) => c.json({ type: 'flair', ok: false, on: false, message: 'Streak flair works in the Reddit version.' }));
+
+app.use('/*', serveStatic({ root: './public' }));
+app.get('/', serveStatic({ path: './public/index.html' }));
+
+const port = Number(process.env.PORT ?? 8080);
+serve({ fetch: app.fetch, port, hostname: '0.0.0.0' });
+console.log(`Hive Atlas preview on :${port}`);

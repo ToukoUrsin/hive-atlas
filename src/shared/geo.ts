@@ -1,0 +1,282 @@
+// Scoring core shared by the client (instant preview) and the server (the score that counts).
+// A drawing is a list of strokes; each stroke is a list of [x, y] points.
+// Drawing and target are both fitted to their bounding box, rasterised on a
+// GRID x GRID mask over that box, and compared by intersection over union.
+
+export const GRID = 64;
+export const CELLS = GRID * GRID;
+
+export type Pt = [number, number];
+export type Stroke = Pt[];
+export type Part = { outer: Pt[]; holes: Pt[][] };
+export type ShapeDef = {
+  id: string;
+  name: string;
+  kind: string;
+  tier: number;
+  w: number;
+  h: number;
+  parts: Part[];
+  source: string;
+};
+
+/** Even-odd scanline fill of closed rings into a GRID x GRID mask; ring coords in [0,1]^2. */
+export function fillRings(rings: Pt[][], mask: Uint8Array = new Uint8Array(CELLS)): Uint8Array {
+  const xs: number[] = [];
+  for (let row = 0; row < GRID; row++) {
+    const y = (row + 0.5) / GRID;
+    xs.length = 0;
+    for (const r of rings) {
+      const n = r.length;
+      if (n < 3) continue;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const a = r[i]!;
+        const b = r[j]!;
+        const ya = a[1];
+        const yb = b[1];
+        if (ya > y !== yb > y) {
+          xs.push(a[0] + ((y - ya) / (yb - ya)) * (b[0] - a[0]));
+        }
+      }
+    }
+    if (xs.length < 2) continue;
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const c0 = Math.max(0, Math.ceil(xs[k]! * GRID - 0.5));
+      const c1 = Math.min(GRID - 1, Math.floor(xs[k + 1]! * GRID - 0.5));
+      for (let c = c0; c <= c1; c++) mask[row * GRID + c] = 1;
+    }
+  }
+  return mask;
+}
+
+/** Mark every cell a line passes through (closed rings when close=true). */
+export function markLines(paths: Pt[][], mask: Uint8Array, close = false): Uint8Array {
+  for (const path of paths) {
+    const n = path.length;
+    for (let i = 1; i < n + (close ? 1 : 0); i++) {
+      const a = path[i - 1]!;
+      const b = path[i % n]!;
+      const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * GRID * 2) + 1;
+      for (let t = 0; t <= steps; t++) {
+        const x = a[0] + ((b[0] - a[0]) * t) / steps;
+        const y = a[1] + ((b[1] - a[1]) * t) / steps;
+        const c = Math.min(GRID - 1, Math.max(0, Math.floor(x * GRID)));
+        const r = Math.min(GRID - 1, Math.max(0, Math.floor(y * GRID)));
+        mask[r * GRID + c] = 1;
+      }
+    }
+  }
+  return mask;
+}
+
+/** Target mask: shape coords are in [0,w]x[0,h]; stretch the box to [0,1]^2. Filled area plus its outline cells,
+ *  built the same way as a drawing so that a perfect trace scores 100. */
+export function shapeMask(s: ShapeDef): Uint8Array {
+  const outers: Pt[][] = [];
+  const rings: Pt[][] = [];
+  for (const p of s.parts) {
+    const o = p.outer.map(([x, y]) => [x / s.w, y / s.h] as Pt);
+    outers.push(o);
+    rings.push(o);
+    for (const h of p.holes) rings.push(h.map(([x, y]) => [x / s.w, y / s.h] as Pt));
+  }
+  return markLines(outers, fillRings(rings), true);
+}
+
+function dist(a: Pt, b: Pt) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1]);
+}
+
+/** Drop dots and tiny strokes. */
+export function cleanStrokes(strokes: Stroke[]): Stroke[] {
+  return strokes.filter((s) => {
+    if (!Array.isArray(s) || s.length < 2) return false;
+    let len = 0;
+    for (let i = 1; i < s.length; i++) len += dist(s[i - 1]!, s[i]!);
+    return len > 0.02;
+  });
+}
+
+/** Fit all points to their bounding box -> [0,1]^2. Returns null if the drawing is degenerate. */
+export function normalize(strokes: Stroke[]): Stroke[] | null {
+  const s = cleanStrokes(strokes);
+  if (!s.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const st of s)
+    for (const [x, y] of st) {
+      if (x < x0) x0 = x;
+      if (y < y0) y0 = y;
+      if (x > x1) x1 = x;
+      if (y > y1) y1 = y;
+    }
+  const w = x1 - x0;
+  const h = y1 - y0;
+  if (w < 0.03 || h < 0.03) return null;
+  return s.map((st) => st.map(([x, y]) => [(x - x0) / w, (y - y0) / h] as Pt));
+}
+
+/**
+ * Join strokes into closed outlines: a stroke that starts (or ends) near the end
+ * of the previous outline continues it, so an outline drawn in several lifts
+ * still fills as one shape. Separate islands stay separate.
+ */
+export function joinStrokes(strokes: Stroke[], gap = 0.12): Stroke[] {
+  const paths: Stroke[] = [];
+  for (const st of strokes) {
+    const last = paths[paths.length - 1];
+    if (last) {
+      const end = last[last.length - 1]!;
+      const start = last[0]!;
+      const closed = dist(start, end) < gap && last.length > 8;
+      if (!closed) {
+        if (dist(end, st[0]!) < gap) {
+          last.push(...st);
+          continue;
+        }
+        if (dist(end, st[st.length - 1]!) < gap) {
+          last.push(...st.slice().reverse());
+          continue;
+        }
+      }
+    }
+    paths.push(st.slice());
+  }
+  return paths;
+}
+
+/** Drawing mask: normalise, join, close and fill each outline (even-odd), union of outlines. */
+export function drawingMask(strokes: Stroke[]): Uint8Array | null {
+  const n = normalize(strokes);
+  if (!n) return null;
+  const mask = new Uint8Array(CELLS);
+  const joined = joinStrokes(n);
+  for (const path of joined) fillRings([path], mask);
+  // Also mark the line itself (and the closing segment) so thin shapes count, as in the target mask.
+  return markLines(joined, mask, true);
+}
+
+export function iou(a: Uint8Array, b: Uint8Array): number {
+  let inter = 0, uni = 0;
+  for (let i = 0; i < CELLS; i++) {
+    const p = a[i]!, q = b[i]!;
+    if (p && q) inter++;
+    if (p || q) uni++;
+  }
+  return uni ? inter / uni : 0;
+}
+
+/** 0-100 integer match score. */
+export function scoreOf(a: Uint8Array | null, target: Uint8Array): number {
+  return a ? Math.round(iou(a, target) * 100) : 0;
+}
+
+/** Naive baselines: an oval inscribed in the frame, and the whole frame. */
+export function ovalMask(): Uint8Array {
+  const m = new Uint8Array(CELLS);
+  for (let r = 0; r < GRID; r++)
+    for (let c = 0; c < GRID; c++) {
+      const x = (c + 0.5) / GRID - 0.5;
+      const y = (r + 0.5) / GRID - 0.5;
+      if (x * x + y * y <= 0.25) m[r * GRID + c] = 1;
+    }
+  return m;
+}
+export function boxMask(): Uint8Array {
+  return new Uint8Array(CELLS).fill(1);
+}
+
+/** Majority vote of the crowd: cells drawn by at least half the players. */
+export function hiveMask(counts: ArrayLike<number>, players: number): Uint8Array {
+  const m = new Uint8Array(CELLS);
+  if (!players) return m;
+  const need = players / 2;
+  for (let i = 0; i < CELLS; i++) if ((counts[i] ?? 0) >= need && (counts[i] ?? 0) > 0) m[i] = 1;
+  return m;
+}
+
+// ---- compact stroke encoding (for storage and the gallery) ----
+
+function rdp(pts: Pt[], eps: number): Pt[] {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0]!, pts[pts.length - 1]!];
+  let idx = -1, best = 0;
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i]!;
+    // Closed loops (a == b): measure from the point itself.
+    const d = len < 1e-6 ? Math.hypot(p[0] - a[0], p[1] - a[1]) : Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / len;
+    if (d > best) { best = d; idx = i; }
+  }
+  if (best <= eps) return [a, b];
+  return [...rdp(pts.slice(0, idx + 1), eps).slice(0, -1), ...rdp(pts.slice(idx), eps)];
+}
+
+/** Normalised strokes -> bytes: [n, (x,y)*n]* with n<=255 and coords quantised to 0..255. */
+export function encodeStrokes(strokes: Stroke[]): Uint8Array {
+  const out: number[] = [];
+  for (const st of strokes) {
+    let s = rdp(st, 0.004);
+    while (s.length) {
+      const chunk = s.slice(0, 255);
+      out.push(chunk.length);
+      for (const [x, y] of chunk) out.push(Math.round(Math.min(1, Math.max(0, x)) * 255), Math.round(Math.min(1, Math.max(0, y)) * 255));
+      s = s.length > 255 ? s.slice(254) : [];
+    }
+  }
+  return Uint8Array.from(out.slice(0, 6000));
+}
+export function decodeStrokes(bytes: Uint8Array): Stroke[] {
+  const res: Stroke[] = [];
+  let i = 0;
+  while (i < bytes.length) {
+    const n = bytes[i++]!;
+    const st: Stroke = [];
+    for (let k = 0; k < n && i + 1 < bytes.length; k++, i += 2) st.push([bytes[i]! / 255, bytes[i + 1]! / 255]);
+    if (st.length) res.push(st);
+  }
+  return res;
+}
+
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+export function toB64(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i]!, b = bytes[i + 1], c = bytes[i + 2];
+    s += B64[a >> 2]! + B64[((a & 3) << 4) | ((b ?? 0) >> 4)]!;
+    s += b === undefined ? '=' : B64[((b & 15) << 2) | ((c ?? 0) >> 6)]!;
+    s += c === undefined ? '=' : B64[c & 63]!;
+  }
+  return s;
+}
+export function fromB64(s: string): Uint8Array {
+  const clean = s.replace(/=+$/, '');
+  const out: number[] = [];
+  let buf = 0, bits = 0;
+  for (const ch of clean) {
+    const v = B64.indexOf(ch);
+    if (v < 0) continue;
+    buf = (buf << 6) | v;
+    bits += 6;
+    if (bits >= 8) { bits -= 8; out.push((buf >> bits) & 255); }
+  }
+  return Uint8Array.from(out);
+}
+
+/** 8-wide emoji picture of a mask for sharing in comments. */
+export function emojiGrid(mask: Uint8Array, cols = 8, aspect = 1): string {
+  const rows = Math.max(3, Math.min(10, Math.round(cols / Math.max(0.2, aspect))));
+  const lines: string[] = [];
+  for (let r = 0; r < rows; r++) {
+    let line = '';
+    for (let c = 0; c < cols; c++) {
+      let on = 0, tot = 0;
+      for (let y = Math.floor((r * GRID) / rows); y < Math.floor(((r + 1) * GRID) / rows); y++)
+        for (let x = Math.floor((c * GRID) / cols); x < Math.floor(((c + 1) * GRID) / cols); x++) { tot++; on += mask[y * GRID + x]!; }
+      line += on / Math.max(1, tot) >= 0.4 ? '🟧' : '⬛';
+    }
+    lines.push(line);
+  }
+  return lines.join('\n');
+}

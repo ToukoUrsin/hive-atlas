@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/types/preview",
+    "tsBuildInfoFile": "../dist/types/preview/tsconfig.tsbuildinfo",
+    "types": ["node"],
+    "lib": ["DOM", "ES2023"],
+    "exactOptionalPropertyTypes": false,
+    "rootDir": ".."
+  },
+  "include": ["../src/preview/**/*", "../tools/measure.ts"],
+  "exclude": [],
+  "references": [{ "path": "./tsconfig.shared.json" }, { "path": "./tsconfig.server.json" }]
+}

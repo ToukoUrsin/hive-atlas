@@ -1,0 +1,79 @@
+// Measures every number the README and the video use, and checks the game's invariants.
+// Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
+import { CELLS, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, iou, normalize, ovalMask, toB64, type Stroke } from '../src/shared/geo';
+import { SHAPES, parOf, shapeForDay, submit, targetMask, dayState } from '../src/server/core/game';
+import { EPOCH, tierOf } from '../src/shared/days';
+import { memStore } from '../src/preview/memstore';
+
+const checks: { name: string; ok: boolean; detail?: string }[] = [];
+const check = (name: string, ok: boolean, detail?: string) => checks.push(detail === undefined ? { name, ok } : { name, ok, detail });
+
+const OVAL = ovalMask();
+const BOX = boxMask();
+const perShape = SHAPES.map((s) => {
+  const t = targetMask(s);
+  const trace: Stroke[] = s.parts.flatMap((p) => [p.outer.map(([x, y]) => [x / s.w, y / s.h] as [number, number])]);
+  const perfect = Math.round(iou(drawingMask(trace)!, t) * 100);
+  const p = parOf(s);
+  return { id: s.id, name: s.name, tier: s.tier, aspect: +(s.w / s.h).toFixed(3), cells: t.reduce((a, b) => a + b, 0), oval: Math.round(iou(OVAL, t) * 100), box: Math.round(iou(BOX, t) * 100), par: p.par, parKind: p.parKind, perfectTrace: perfect };
+});
+
+for (const r of perShape) check(`perfect trace of ${r.id} scores >= 90`, r.perfectTrace >= 90, String(r.perfectTrace));
+
+// Round trip of the compact stroke encoding.
+const sample: Stroke[] = [[[0, 0], [0.5, 0.2], [1, 1], [0.2, 0.9]]];
+const rt = decodeStrokes(fromB64(toB64(encodeStrokes(sample))));
+check('stroke encoding round trip within 1/255', rt[0]!.every((p, i) => Math.abs(p[0] - sample[0]![i]![0]) < 0.005 && Math.abs(p[1] - sample[0]![i]![1]) < 0.005));
+const loop: Stroke[] = [Array.from({ length: 50 }, (_, i) => [0.5 + 0.4 * Math.cos((i / 49) * 2 * Math.PI), 0.5 + 0.4 * Math.sin((i / 49) * 2 * Math.PI)] as [number, number])];
+check('closed loop survives encoding', decodeStrokes(fromB64(toB64(encodeStrokes(loop))))[0]!.length >= 12);
+check('dots and tiny drawings are rejected', normalize([[[0.5, 0.5], [0.501, 0.5]]]) === null);
+
+// Store-level behaviour with the in-memory store.
+const st = memStore();
+const now = EPOCH + 9 * 86_400_000 + 3_600_000; // day 10
+const s10 = shapeForDay(10);
+const square: Stroke[] = [[[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9], [0.1, 0.1]]];
+const a = await submit(st, now, 'u1', 'alice', { day: 10, strokes: square, ms: 1000 });
+const b = await submit(st, now, 'u1', 'alice', { day: 10, strokes: [[[0, 0], [1, 0], [1, 1]]], ms: 1000 });
+check('double submit keeps the first play', a.ok && b.ok && a.state.you!.score === b.state.you!.score && b.state.players === 1);
+check('square scores the box baseline', a.ok && a.state.you!.score === Math.round(iou(BOX, targetMask(s10)) * 100));
+check('future day rejected', !(await submit(st, now, 'u2', 'bob', { day: 11, strokes: square, ms: 1 })).ok);
+check('logged-out submit rejected', !(await submit(st, now, null, null, { day: 10, strokes: square, ms: 1 })).ok);
+check('empty drawing rejected', !(await submit(st, now, 'u3', 'c', { day: 10, strokes: [], ms: 1 })).ok);
+check('garbage input rejected', !(await submit(st, now, 'u3', 'c', { day: 10, strokes: [[['x', 1]]], ms: 1 })).ok);
+const c = await submit(st, now, 'u4', 'dee', { day: 10, strokes: square, ms: 1 });
+check('hive counts both players', c.ok && c.state.reveal!.players === 2 && c.state.players === 2);
+const fresh = await dayState(st, now, 10, 'u5', 'eve');
+check('outline hidden before you play', fresh.reveal === null && fresh.you === null);
+check('streak starts at 1 on today', c.ok && c.state.streak === 1);
+const next = await submit(st, now + 86_400_000, 'u4', 'dee', { day: 11, strokes: square, ms: 1 });
+check('streak grows on the next day', next.ok && next.state.streak === 2);
+
+// Schedule: weekday difficulty curve.
+const firstWeeks = Array.from({ length: 28 }, (_, i) => i + 1).map((d) => ({ day: d, tier: tierOf(d), shape: shapeForDay(d).id }));
+check('schedule tier matches shape tier', firstWeeks.every((x) => SHAPES.find((s) => s.id === x.shape)!.tier === x.tier));
+
+const pars = perShape.map((r) => r.par).sort((x, y) => x - y);
+const byTier = [1, 2, 3].map((t) => {
+  const rows = perShape.filter((r) => r.tier === t);
+  return { tier: t, shapes: rows.length, meanPar: Math.round(rows.reduce((a2, r) => a2 + r.par, 0) / rows.length) };
+});
+
+const out = {
+  measured_at: new Date().toISOString(),
+  commit: process.env.GIT_COMMIT ?? 'uncommitted',
+  method: 'Drawing and target fitted to their bounding boxes, rasterised on a 64x64 grid, scored by intersection over union (0-100). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.',
+  grid: 64,
+  cells: CELLS,
+  shapes: perShape.length,
+  par_median: pars[Math.floor(pars.length / 2)],
+  par_min: pars[0],
+  par_max: pars[pars.length - 1],
+  by_tier: byTier,
+  per_shape: perShape,
+  schedule_first_28_days: firstWeeks,
+  checks,
+  all_checks_pass: checks.every((x) => x.ok),
+};
+console.log(JSON.stringify(out, null, 2));
+if (!out.all_checks_pass) process.exitCode = 1;

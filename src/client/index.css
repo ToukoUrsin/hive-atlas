@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f5f0e6;
+  --color-card: #fffdf8;
+  --color-ink: #1d2433;
+  --color-muted: #6b6f7a;
+  --color-line: #e2dacb;
+  --color-coral: #e4572e;
+  --color-honey: #f2b33d;
+  --color-ember: #c2410c;
+  --color-sea: #dfe9ec;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, ui-serif, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.paper-grid {
+  background-color: var(--color-card);
+  background-image:
+    linear-gradient(to right, rgba(29, 36, 51, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 36, 51, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes draw-in {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.draw-in {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-in 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  opacity: 0;
+  animation: rise 0.5s ease-out forwards;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.pulse-soft {
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-in, .rise, .pulse-soft {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}

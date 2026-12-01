@@ -1,0 +1,70 @@
+export type ShapeInfo = {
+  id: string;
+  name: string;
+  kind: string;
+  tier: number;
+  /** box aspect: width / height */
+  aspect: number;
+};
+
+export type Outline = { w: number; h: number; parts: { outer: [number, number][]; holes: [number, number][][] }[] };
+
+export type YourPlay = {
+  score: number;
+  /** compact strokes, base64 */
+  strokes: string;
+  ms: number;
+};
+
+export type DayState = {
+  type: 'day';
+  day: number;
+  today: number;
+  label: string;
+  weekday: string;
+  tier: number;
+  shape: ShapeInfo;
+  /** what a plain oval or box scores on this shape (the stronger of the two) */
+  par: number;
+  parKind: 'oval' | 'box';
+  players: number;
+  loggedIn: boolean;
+  username: string | null;
+  streak: number;
+  bestStreak: number;
+  flair: boolean;
+  you: YourPlay | null;
+  /** only after you played (or when looking at a past day): */
+  reveal: Reveal | null;
+  /** yesterday's crowd picture for the start screen */
+  yesterday: { day: number; name: string; players: number; hive: string; hiveScore: number; aspect: number } | null;
+  msToNext: number;
+};
+
+export type Reveal = {
+  outline: Outline;
+  /** u16 counts per cell, base64 of big-endian bytes */
+  hive: string;
+  hiveScore: number;
+  players: number;
+  /** histogram of scores in 10-point buckets 0-9, 10-19 ... 90-100 */
+  hist: number[];
+  rank: number | null;
+  /** share of players you beat (0-100) */
+  beat: number | null;
+  top: { name: string; score: number }[];
+  commented: boolean;
+};
+
+export type SubmitRequest = { day: number; strokes: [number, number][][]; ms: number };
+export type SubmitResponse = { type: 'submit'; state: DayState };
+
+export type GalleryItem = { name: string; score: number; strokes: string };
+export type GalleryResponse = { type: 'gallery'; day: number; items: GalleryItem[] };
+
+export type ArchiveItem = { day: number; label: string; tier: number; name: string; players: number; yourScore: number | null };
+export type ArchiveResponse = { type: 'archive'; today: number; items: ArchiveItem[] };
+
+export type ShareResponse = { type: 'share'; ok: boolean; message: string };
+export type FlairResponse = { type: 'flair'; ok: boolean; on: boolean; message: string };
+export type ErrorResponse = { status: 'error'; message: string };
