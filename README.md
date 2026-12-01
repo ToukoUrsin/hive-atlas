@@ -26,7 +26,7 @@ Your drawing and the real shape are both fitted to their bounding box (so size a
 
 Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are measured on every shape: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two. Across the 49 shapes par ranges from 20% to 84% (median 59%). For example Italy: oval 36%, so par 36%; Chile: par 28%; Germany, which is nearly round, has par 84%. Beating par means your drawing carries real information about the shape.
 
-A tracing of the true outline scores 98-100% (the gap comes from the stroke simplification used for storage).
+A tracing of the true outline scores 98-100% (below 100 only where a shape has holes or touching parts, such as Lesotho inside South Africa or the islands in Lake Victoria, which an outline drawing fills in).
 
 The hive score is a majority vote: the cells that at least half of the players drew, compared with the real shape in the same way.
 
@@ -37,7 +37,7 @@ npm ci
 npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 ```
 
-`numbers.json` in this repo was measured on commit `dev`; all 62 checks pass: true.
+`numbers.json` in this repo was measured on commit `dev`; all 63 checks pass: true.
 
 | Shape | Tier | Oval | Box | Par | Perfect trace |
 |---|---|---|---|---|---|

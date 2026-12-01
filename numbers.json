@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-01T19:48:41.603Z",
+  "measured_at": "2026-12-01T20:00:30.617Z",
   "commit": "dev",
   "method": "Drawing and target fitted to their bounding boxes, rasterised on a 64x64 grid, scored by intersection over union (0-100). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.",
   "grid": 64,
@@ -1005,6 +1005,10 @@
     },
     {
       "name": "stroke encoding round trip within 1/255",
+      "ok": true
+    },
+    {
+      "name": "closed loop survives encoding",
       "ok": true
     },
     {

@@ -4,7 +4,7 @@ import { StrictMode, useCallback, useEffect, useRef, useState, type ReactNode } 
 import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
 import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse } from '../shared/api';
-import { TIER_NAMES } from '../shared/days';
+import { TIER_NAMES, tierOf, weekdayOf } from '../shared/days';
 import { normalize, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
 import { REDDIT_GAME_URL } from '../shared/links';
@@ -323,7 +323,9 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
               <div className="text-[15px]">
                 <b>{s.streak}</b>-day streak{s.bestStreak > s.streak ? <span className="text-muted"> · best {s.bestStreak}</span> : null}
               </div>
-              <div className="text-[13px] text-muted">Next shape in {countdown}</div>
+              <div className="text-[13px] text-muted">
+                Next shape in {countdown} · {weekdayOf(s.today + 1)}, {TIER_NAMES[tierOf(s.today + 1)].toLowerCase()}
+              </div>
             </>
           ) : (
             <div className="text-[13px] text-muted">Past puzzle · today's is waiting</div>

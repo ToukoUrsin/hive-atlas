@@ -94,15 +94,17 @@ export const Splash = () => {
         </div>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <div className="text-[12px] text-muted leading-tight">
+        <div className="text-[12px] text-muted leading-snug">
           {s ? (
             <>
-              <b className="text-ink">{s.players}</b> {s.players === 1 ? 'player' : 'players'} today
+              <span className="whitespace-nowrap">
+                <b className="text-ink">{s.players}</b> {s.players === 1 ? 'player' : 'players'} today
+              </span>
               {s.streak > 0 && (
-                <>
+                <span className="whitespace-nowrap">
                   {' '}
-                  · your streak <b className="text-ink">{s.streak}</b>
-                </>
+                  · streak <b className="text-ink">{s.streak}</b>
+                </span>
               )}
             </>
           ) : null}
