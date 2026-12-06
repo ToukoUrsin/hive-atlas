@@ -273,4 +273,36 @@ export function shareText(day: number, state: DayState): string {
   ].join('\n');
 }
 
+/** The app's comment on a new day's post: how the crowd drew yesterday's shape. */
+export async function recapText(st: Store, day: number): Promise<string | null> {
+  const prev = day - 1;
+  if (prev < 1) return null;
+  const n = Number((await st.get(`d:${prev}:n`)) ?? 0);
+  if (!n) return null;
+  const s = shapeForDay(prev);
+  const [counts, topRaw] = await Promise.all([
+    st.getCounts(`d:${prev}:hive`),
+    st.zRange(`d:${prev}:lb`, 0, 2, { by: 'rank', reverse: true }),
+  ]);
+  const names = topRaw.length ? await st.hMGet(`d:${prev}:u`, topRaw.map((t) => t.member)) : [];
+  const mask = hiveMask(counts, n);
+  const hs = Math.round(iou(mask, targetMask(s)) * 100);
+  const p = parOf(s);
+  // names without the u/ prefix, so the recap does not ping anyone
+  const top = topRaw.map((t, i) => {
+    const rec = names[i] ? (JSON.parse(names[i]!) as PlayRec) : null;
+    return `${i + 1}. ${rec?.n ?? 'player'}: ${t.score}%`;
+  });
+  return [
+    `Yesterday's hive (#${prev}): ${n} ${n === 1 ? 'player' : 'players'} drew ${s.name} from memory. Where at least half of them drew:`,
+    '',
+    ...emojiGrid(mask, 8, s.w / s.h).split('\n').map((l) => l + '  '),
+    '',
+    `The hive's drawing matches the real outline ${hs}% (par ${p.par}%).`,
+    '',
+    ...(top.length ? ['Best drawings:', '', ...top.map((t) => t + '  '), ''] : []),
+    "Today's shape is in the post above: 30 seconds, one try.",
+  ].join('\n');
+}
+
 export { GRID };
