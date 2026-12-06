@@ -215,7 +215,7 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
           </div>
           <div className="text-right rise" style={{ animationDelay: '1.4s' }}>
             <div className={`inline-block rounded-full px-3 py-1 text-[13px] font-semibold ${delta >= 0 ? 'bg-ink text-paper' : 'bg-line text-ink'}`}>
-              {delta >= 0 ? `${delta} over par` : `${-delta} under par`}
+              {delta > 0 ? `beat par by ${delta}` : delta === 0 ? 'on par' : `${-delta} short of par`}
             </div>
             <div className="text-[12px] text-muted mt-1">par {s.par}% = a plain {s.parKind}</div>
           </div>

@@ -53,5 +53,8 @@
       "scope": "moderator"
     },
     "redis": true
+  },
+  "dev": {
+    "subreddit": "hive_atlas_dev"
   }
 }
