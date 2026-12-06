@@ -1,6 +1,6 @@
 // Measures every number the README and the video use, and checks the game's invariants.
 // Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
-import { CELLS, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, iou, normalize, ovalMask, toB64, type Stroke } from '../src/shared/geo';
+import { CELLS, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
 import { SHAPES, parOf, shapeForDay, submit, targetMask, dayState } from '../src/server/core/game';
 import { EPOCH, tierOf } from '../src/shared/days';
 import { memStore } from '../src/preview/memstore';
@@ -13,9 +13,10 @@ const BOX = boxMask();
 const perShape = SHAPES.map((s) => {
   const t = targetMask(s);
   const trace: Stroke[] = s.parts.flatMap((p) => [p.outer.map(([x, y]) => [x / s.w, y / s.h] as [number, number])]);
-  const perfect = Math.round(iou(drawingMask(trace)!, t) * 100);
+  const perfect = scoreOf(drawingMask(trace)!, t);
+  const ovalParts = scoreParts(OVAL, t);
   const p = parOf(s);
-  return { id: s.id, name: s.name, tier: s.tier, aspect: +(s.w / s.h).toFixed(3), cells: t.reduce((a, b) => a + b, 0), oval: Math.round(iou(OVAL, t) * 100), box: Math.round(iou(BOX, t) * 100), par: p.par, parKind: p.parKind, perfectTrace: perfect };
+  return { id: s.id, name: s.name, tier: s.tier, aspect: +(s.w / s.h).toFixed(3), cells: t.reduce((a, b) => a + b, 0), oval: scoreOf(OVAL, t), box: scoreOf(BOX, t), ovalArea: ovalParts.area, ovalOutline: ovalParts.outline, par: p.par, parKind: p.parKind, perfectTrace: perfect };
 });
 
 for (const r of perShape) check(`perfect trace of ${r.id} scores >= 90`, r.perfectTrace >= 90, String(r.perfectTrace));
@@ -36,7 +37,7 @@ const square: Stroke[] = [[[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9], [0.1,
 const a = await submit(st, now, 'u1', 'alice', { day: 10, strokes: square, ms: 1000 });
 const b = await submit(st, now, 'u1', 'alice', { day: 10, strokes: [[[0, 0], [1, 0], [1, 1]]], ms: 1000 });
 check('double submit keeps the first play', a.ok && b.ok && a.state.you!.score === b.state.you!.score && b.state.players === 1);
-check('square scores the box baseline', a.ok && a.state.you!.score === Math.round(iou(BOX, targetMask(s10)) * 100));
+check('square scores the box baseline', a.ok && a.state.you!.score === scoreOf(BOX, targetMask(s10)));
 check('future day rejected', !(await submit(st, now, 'u2', 'bob', { day: 11, strokes: square, ms: 1 })).ok);
 check('logged-out submit rejected', !(await submit(st, now, null, null, { day: 10, strokes: square, ms: 1 })).ok);
 check('empty drawing rejected', !(await submit(st, now, 'u3', 'c', { day: 10, strokes: [], ms: 1 })).ok);
@@ -62,7 +63,7 @@ const byTier = [1, 2, 3].map((t) => {
 const out = {
   measured_at: new Date().toISOString(),
   commit: process.env.GIT_COMMIT ?? 'uncommitted',
-  method: 'Drawing and target fitted to their bounding boxes, rasterised on a 64x64 grid, scored by intersection over union (0-100). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.',
+  method: 'Drawing and target fitted to their bounding boxes, rasterised on a 64x64 grid, scored 0-100 as the mean of area overlap (intersection over union) and outline match (F1 of the two edges, an edge cell counts when it lies within 2 cells of the other edge). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.',
   grid: 64,
   cells: CELLS,
   shapes: perShape.length,

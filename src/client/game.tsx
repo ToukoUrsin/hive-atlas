@@ -1,11 +1,11 @@
 import './index.css';
 
-import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
 import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse } from '../shared/api';
 import { TIER_NAMES, tierOf, weekdayOf } from '../shared/days';
-import { joinStrokes, normalize, type Stroke } from '../shared/geo';
+import { drawingMask, joinStrokes, normalize, scoreParts, shapeMask, type ShapeDef, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
 import { REDDIT_GAME_URL } from '../shared/links';
 import { strokesFromB64 } from './lib/draw';
@@ -34,6 +34,35 @@ function enclosedArea(strokes: Stroke[]): number {
 
 type Phase = 'loading' | 'draw' | 'result' | 'archive' | 'error';
 
+type Pad = { start: number | null; strokes: Stroke[] };
+const padKey = (day: number) => `hive-atlas:pad:${day}`;
+function loadPad(day: number): Pad | null {
+  try {
+    const raw = localStorage.getItem(padKey(day));
+    return raw ? (JSON.parse(raw) as Pad) : null;
+  } catch {
+    return null;
+  }
+}
+function savePad(day: number, start: number | null, strokes: Stroke[]) {
+  try {
+    if (start === null && !strokes.length) localStorage.removeItem(padKey(day));
+    else localStorage.setItem(padKey(day), JSON.stringify({ start, strokes }));
+  } catch {
+    /* storage blocked: the clock just lives in memory */
+  }
+}
+function dropPad(day: number) {
+  try {
+    localStorage.removeItem(padKey(day));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Views live in the browser history, so Back moves between them instead of leaving the game. */
+type View = { v: 'day'; day: number | null } | { v: 'archive' };
+
 function toast(text: string) {
   try {
     showToast(text);
@@ -59,8 +88,13 @@ function Header({ s, right }: { s: DayState; right?: ReactNode }) {
 }
 
 function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke[], ms: number) => void; busy: boolean }) {
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
-  const [started, setStarted] = useState<number | null>(null);
+  // The pad and the clock survive a reload: one try really is one try.
+  const saved = useState(() => loadPad(s.day))[0];
+  const [strokes, setStrokes] = useState<Stroke[]>(saved?.strokes ?? []);
+  const [started, setStarted] = useState<number | null>(saved?.start ?? null);
+  useEffect(() => {
+    savePad(s.day, started, strokes);
+  }, [s.day, started, strokes]);
   const [now, setNow] = useState(() => Date.now());
   const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 640);
   const valid = !!normalize(strokes) && enclosedArea(strokes) >= MIN_AREA;
@@ -72,23 +106,25 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   const finish = useCallback(() => {
     if (sent.current || !normalize(strokes) || enclosedArea(strokes) < MIN_AREA) return;
     sent.current = true;
-    onDone(strokes, started ? Date.now() - started : 0);
+    onDone(strokes, started ? Math.min(TIME_LIMIT, Date.now() - started) : 0);
   }, [strokes, started, onDone]);
 
-  // Undo/Clear back to an empty pad also resets the clock: it starts again at the next touch.
-  const setPad = useCallback((next: Stroke[]) => {
-    setStrokes(next);
-    if (!next.length) setStarted(null);
-  }, []);
+  // Undo and Clear never stop the clock once it has started.
+  const setPad = useCallback((next: Stroke[]) => setStrokes(next), []);
   const expire = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     expire.current = () => {
-      if (valid) finish();
-      else {
-        // nothing scoreable when the clock ran out: nothing was revealed, so start over
+      if (sent.current) return;
+      if (normalize(strokes)) {
+        // time is up: whatever is on the pad is the try (an open line is closed with a straight edge)
+        if (!valid) toast("Time's up. Your line was closed with a straight edge and scored.");
+        sent.current = true;
+        onDone(strokes, TIME_LIMIT);
+      } else {
+        // nothing drawn, so nothing was revealed: the clock starts again at the next touch
         setStrokes([]);
         setStarted(null);
-        toast("Time's up and there was no outline to score. Try again.");
+        toast("Time's up with nothing on the pad. The clock restarts when you draw.");
       }
     };
   });
@@ -129,7 +165,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
                 Draw the outline of <b>{s.shape.name}</b>
               </div>
               <div className="text-[13px] text-muted mt-2 max-w-[260px]">
-                Fill the frame. Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch.
+                Fill the frame. Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch and keeps running.
               </div>
             </div>
           )}
@@ -137,7 +173,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
         </div>
       </div>
       {strokes.length > 0 && !valid && !busy && (
-        <div className="px-4 pb-2 text-center text-[13px] text-muted shrink-0">Draw a closed outline to finish.</div>
+        <div className="px-4 pb-2 text-center text-[13px] text-muted shrink-0">Close the outline to finish. When time runs out, the pad is scored as it is.</div>
       )}
       <div className="flex gap-2 px-4 pb-4 shrink-0">
         <button
@@ -176,10 +212,10 @@ function verdict(score: number, par: number): string {
   return 'Bold new borders.';
 }
 
-function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () => void; onState: (s: DayState) => void }) {
+function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchive: () => void; onToday: () => void; onState: (s: DayState) => void }) {
   const r = s.reveal!;
   const you = s.you!;
-  const strokes = strokesFromB64(you.strokes);
+  const strokes = useMemo(() => strokesFromB64(you.strokes), [you.strokes]);
   const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 340, 300);
   const [hiveRef, hiveFit] = useFit<HTMLDivElement>(s.shape.aspect, 300, 260);
   const [showOutline, setShowOutline] = useState(false);
@@ -191,6 +227,11 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
   const [busy, setBusy] = useState<string | null>(null);
   const countdown = useCountdown(s.msToNext);
   const delta = you.score - s.par;
+  // the two halves of the score, recomputed here from the same shared code the server scores with
+  const parts = useMemo(() => {
+    const m = drawingMask(strokes);
+    return m ? scoreParts(m, shapeMask({ ...r.outline, id: '', name: '', kind: '', tier: 1, source: '' } as ShapeDef)) : null;
+  }, [strokes, r.outline]);
   const isToday = s.day === s.today;
 
   useEffect(() => {
@@ -253,7 +294,9 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
               <CountUp to={you.score} />
               <span className="text-[28px]">%</span>
             </div>
-            <div className="text-[13px] text-muted mt-1">match with the real outline</div>
+            <div className="text-[13px] text-muted mt-1">
+              match{parts ? <> · area {parts.area}% · outline {parts.outline}%</> : ' with the real shape'}
+            </div>
             <div className="font-display text-[15px] mt-1 rise" style={{ animationDelay: '1.6s' }}>{verdict(you.score, s.par)}</div>
           </div>
           <div className="text-right rise" style={{ animationDelay: '1.4s' }}>
@@ -296,12 +339,12 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
         {r.players > 1 && (
           <div className="mt-4">
             <div className="text-[13px] mb-2">
-              {r.beat !== null && (
+              {r.rank !== null && (
                 <>
-                  You beat <b>{r.beat}%</b> of players
+                  Rank <b>{r.rank}</b> of {r.players}
                 </>
               )}
-              {r.rank !== null && <span className="text-muted"> · rank {r.rank} of {r.players}</span>}
+              {r.beat !== null && r.players >= 10 && <span className="text-muted"> · better than {r.beat}% of players</span>}
             </div>
             <Histogram hist={r.hist} you={you.score} par={s.par} />
           </div>
@@ -371,9 +414,14 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
               </div>
             </>
           ) : (
-            <div className="text-[13px] text-muted">Past puzzle · today's is waiting</div>
+            <div className="text-[13px] text-muted">Past puzzle. Only today's counts for your streak.</div>
           )}
         </div>
+        {!isToday && (
+          <button className="h-10 px-4 rounded-full border border-line text-[13px] shrink-0" onClick={onToday}>
+            Today's puzzle
+          </button>
+        )}
         {s.loggedIn && isToday && (
           <button className="h-10 px-4 rounded-full border border-line text-[13px] shrink-0 disabled:opacity-50" disabled={!!busy} onClick={flair}>
             {s.flair ? 'Streak flair: on' : 'Show streak as flair'}
@@ -428,6 +476,11 @@ export const App = () => {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const stateRef = useRef<DayState | null>(null);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
   const load = useCallback(async (day?: number) => {
     setPhase('loading');
     try {
@@ -439,6 +492,37 @@ export const App = () => {
       setPhase('error');
     }
   }, []);
+
+  const show = useCallback(
+    (view: View) => {
+      if (view.v === 'archive') return setPhase('archive');
+      const cur = stateRef.current;
+      if (cur && (view.day ?? cur.today) === cur.day) setPhase(cur.you ? 'result' : 'draw');
+      else void load(view.day ?? undefined);
+    },
+    [load]
+  );
+  const go = useCallback(
+    (view: View) => {
+      try {
+        history.pushState(view, '');
+      } catch {
+        /* history blocked: still switch views */
+      }
+      show(view);
+    },
+    [show]
+  );
+  useEffect(() => {
+    try {
+      history.replaceState({ v: 'day', day: null } satisfies View, '');
+    } catch {
+      /* ignore */
+    }
+    const onPop = (e: PopStateEvent) => show((e.state as View | null) ?? { v: 'day', day: null });
+    addEventListener('popstate', onPop);
+    return () => removeEventListener('popstate', onPop);
+  }, [show]);
 
   useEffect(() => {
     getJSON<DayState>('/api/state').then(
@@ -459,6 +543,7 @@ export const App = () => {
       setBusy(true);
       try {
         const res = await postJSON<SubmitResponse>(state.loggedIn ? '/api/submit' : '/api/try', { day: state.day, strokes, ms });
+        dropPad(state.day);
         setState(res.state);
         setPhase('result');
       } catch (e) {
@@ -475,11 +560,6 @@ export const App = () => {
   const preview = import.meta.env.VITE_PREVIEW === '1';
   return (
     <div className={`h-full max-w-[640px] mx-auto ${preview ? 'flex flex-col' : ''}`}>
-      {preview && (
-        <a href={REDDIT_GAME_URL} className="block shrink-0 text-center text-[12px] bg-ink text-paper py-1.5 px-3">
-          Web preview of a daily Reddit game. The real one, with the Reddit crowd, runs on Reddit →
-        </a>
-      )}
       <div className={preview ? 'flex-1 min-h-0' : 'h-full'}>
       {phase === 'loading' && (
         <div className="h-full flex items-center justify-center">
@@ -496,9 +576,21 @@ export const App = () => {
         </div>
       )}
       {phase === 'draw' && state && <DrawScreen key={state.day} s={state} onDone={submit} busy={busy} />}
-      {phase === 'result' && state && <ResultScreen key={state.day} s={state} onState={setState} onArchive={() => setPhase('archive')} />}
-      {phase === 'archive' && <ArchiveScreen onPick={(d) => void load(d)} onBack={() => (state ? setPhase(state.you ? 'result' : 'draw') : void load())} />}
+      {phase === 'result' && state && (
+        <ResultScreen key={state.day} s={state} onState={setState} onArchive={() => go({ v: 'archive' })} onToday={() => go({ v: 'day', day: null })} />
+      )}
+      {phase === 'archive' && (
+        <ArchiveScreen
+          onPick={(d) => go({ v: 'day', day: d })}
+          onBack={() => ((history.state as View | null)?.v === 'archive' ? history.back() : show({ v: 'day', day: state?.day ?? null }))}
+        />
+      )}
       </div>
+      {preview && (
+        <a href={REDDIT_GAME_URL} className="block shrink-0 text-center text-[12px] bg-ink text-paper py-1.5 px-3">
+          Web preview of a daily Reddit game. The real one, with the Reddit crowd, runs on Reddit →
+        </a>
+      )}
     </div>
   );
 };

@@ -12,23 +12,28 @@ Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is o
 ## How to play
 
 1. Open today's post and tap **Start drawing**.
-2. Draw the outline inside the frame. Lift your finger and keep going whenever you want. The prompt says whether islands count for that shape or only the mainland does. The clock (30 s) starts when you first touch; clearing the pad resets it.
-3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %.
+2. Draw the outline inside the frame. Lift your finger and keep going whenever you want. The prompt says whether islands count for that shape or only the mainland does. The clock (30 s) starts when you first touch and keeps running through Undo, Clear and a reload. When it runs out, whatever is on the pad is scored (an open line is closed with a straight edge).
+3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %, split into its area and outline parts.
 4. Scroll to **The hive** to see everyone's drawings combined and today's top five. Once there are other players you also see your rank, the score spread and their drawings (**Others' drawings**).
-5. Optional: **Share in comments** posts an emoji picture of your drawing and your score as a comment (only when you tap it). **Show streak as flair** puts your daily streak in your user flair (only when you turn it on).
-6. Come back tomorrow for a new shape. **Past puzzles** lets you play earlier days; those plays go into that day's hive.
+5. Optional: **Share in comments** posts a 10-wide emoji picture of your drawing against the real shape (🟩 matched, 🟧 drawn off the map, 🟥 missed) and your score as a comment (only when you tap it). **Show streak as flair** puts your daily streak in your user flair (only when you turn it on).
+6. Come back tomorrow for a new shape. Each new daily post gets a pinned comment from the app with yesterday's hive and top three. **Past puzzles** lets you play earlier days; those plays go into that day's hive (they do not count for streaks).
 
 Difficulty follows the week: Monday and Tuesday easy, Wednesday to Friday medium, weekend hard.
 
 ## The score, and the number to beat
 
-Your drawing and the real shape are both fitted to their bounding box (so size and position on the screen do not matter), rasterised on a 64 x 64 grid, and compared by overlap: intersection over union, 0-100%.
+Your drawing and the real shape are both fitted to their bounding box (so size and position on the screen do not matter), rasterised on a 64 x 64 grid, and compared two ways:
+
+- **area**: overlap of the filled shapes (intersection over union);
+- **outline**: how much of your edge lies within 2 grid cells (about 3% of the frame) of the real edge, and how much of the real edge lies near yours (F1 of the two).
+
+The match score is the mean of the two, 0-100%. Area alone forgives a blob; the outline half rewards getting the coastline, peninsulas and bays in the right place.
 
 Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are measured on every shape: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two. Across the 49 shapes par ranges from 20% to 84% (median 59%). For example Italy: oval 36%, so par 36%; Chile: par 28%; Germany, which is nearly round, has par 84%. Beating par means your drawing carries real information about the shape.
 
 A tracing of the true outline scores 98-100% (below 100 only where a shape has holes or touching parts, such as Lesotho inside South Africa or the islands in Lake Victoria, which an outline drawing fills in).
 
-The hive score is a majority vote: the cells that at least half of the players drew, compared with the real shape in the same way.
+The hive score is a majority vote: the cells that at least half of the players drew, scored against the real shape the same way.
 
 Reproduce every number (writes `numbers.json` and runs the game's self-checks):
 
@@ -95,7 +100,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 
 - `src/client/splash.tsx`: the inline post in the feed: today's prompt, par, player count, your streak, and yesterday's hive once yesterday had players.
 - `src/client/game.tsx`: the expanded game: drawing pad, reveal, hive, histogram, leaderboard, gallery, archive.
-- `src/shared/geo.ts`: scoring shared by client and server: stroke cleanup, joining strokes into outlines, scanline fill, IoU, baselines, compact stroke encoding, emoji picture.
+- `src/shared/geo.ts`: scoring shared by client and server: stroke cleanup, joining strokes into outlines, scanline fill, area and outline match, baselines, compact stroke encoding, emoji picture.
 - `src/shared/days.ts`: day numbering (Day 1 = 2026-12-01 UTC) and the deterministic shape schedule.
 - `src/server/core/game.ts`: game logic over a small key-value interface. The server re-scores every drawing; the client never sends a score.
 - `src/server/core/store.ts`: Devvit Redis. Per day: a hash of plays (`hSetNX`, so a double submit keeps the first play), a score histogram, a leaderboard sorted set, and the hive as a Redis bitfield of 4,096 u16 counters updated with `BITFIELD INCRBY`.

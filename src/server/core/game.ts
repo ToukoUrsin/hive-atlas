@@ -2,8 +2,8 @@
 // an in-memory map in tests).
 import shapesJson from '../../shared/shapes.json';
 import {
-  CELLS, GRID, boxMask, decodeStrokes, drawingMask, emojiGrid, encodeStrokes, fromB64, hiveMask,
-  iou, normalize, ovalMask, shapeMask, toB64, type ShapeDef, type Stroke,
+  CELLS, EMOJI_KEY, GRID, boxMask, decodeStrokes, drawingMask, emojiCompare, encodeStrokes, fromB64, hiveMask,
+  normalize, ovalMask, scoreOf, shapeMask, toB64, type ShapeDef, type Stroke,
 } from '../../shared/geo';
 import { dayOf, labelOf, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
 import type { ArchiveItem, DayState, GalleryItem, Reveal, ShapeInfo } from '../../shared/api';
@@ -43,8 +43,8 @@ const OVAL = ovalMask();
 const BOX = boxMask();
 export function parOf(s: ShapeDef): { par: number; parKind: 'oval' | 'box'; oval: number; box: number } {
   const t = targetMask(s);
-  const oval = Math.round(iou(OVAL, t) * 100);
-  const box = Math.round(iou(BOX, t) * 100);
+  const oval = scoreOf(OVAL, t);
+  const box = scoreOf(BOX, t);
   return oval >= box ? { par: oval, parKind: 'oval', oval, box } : { par: box, parKind: 'box', oval, box };
 }
 
@@ -120,7 +120,7 @@ async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null
     const rec = names[i] ? (JSON.parse(names[i]!) as PlayRec) : null;
     return { name: rec?.n ?? 'player', score: t.score };
   });
-  const hiveScore = Math.round(iou(hiveMask(counts, players), targetMask(s)) * 100);
+  const hiveScore = scoreOf(hiveMask(counts, players), targetMask(s));
   return {
     outline: { w: s.w, h: s.h, parts: s.parts },
     hive: countsToB64(counts),
@@ -151,7 +151,7 @@ export async function dayState(st: Store, now: number, day: number, userId: stri
       const yc = await st.getCounts(`d:${today - 1}:hive`);
       yesterday = {
         day: today - 1, name: ys.name, players: yn, hive: countsToB64(yc),
-        hiveScore: Math.round(iou(hiveMask(yc, yn), targetMask(ys)) * 100), aspect: ys.w / ys.h,
+        hiveScore: scoreOf(hiveMask(yc, yn), targetMask(ys)), aspect: ys.w / ys.h,
       };
     }
   }
@@ -192,7 +192,7 @@ export async function submit(st: Store, now: number, userId: string | null, user
   const mask = drawingMask(strokes);
   if (!norm || !mask) return { ok: false, status: 400, message: 'That drawing is too small. Fill the frame.' };
   const s = shapeForDay(day);
-  const score = Math.round(iou(mask, targetMask(s)) * 100);
+  const score = scoreOf(mask, targetMask(s));
   const ms = typeof body.ms === 'number' && Number.isFinite(body.ms) ? Math.max(0, Math.min(600_000, Math.round(body.ms))) : 0;
   const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now };
   // One play per user per day: the first write wins, a double submit returns the stored play.
@@ -230,7 +230,7 @@ export async function tryOnly(st: Store, now: number, body: { day?: unknown; str
   const mask = strokes && drawingMask(strokes);
   if (!norm || !mask) return { ok: false, status: 400, message: 'That drawing is too small. Fill the frame.' };
   const s = shapeForDay(day);
-  const rec: PlayRec = { s: Math.round(iou(mask, targetMask(s)) * 100), k: toB64(encodeStrokes(norm)), n: 'you', t: 0, at: now };
+  const rec: PlayRec = { s: scoreOf(mask, targetMask(s)), k: toB64(encodeStrokes(norm)), n: 'you', t: 0, at: now };
   const state = await dayState(st, now, day, null, null);
   state.you = { score: rec.s, strokes: rec.k, ms: 0 };
   state.reveal = await reveal(st, day, s, null, rec);
@@ -267,7 +267,9 @@ export function shareText(day: number, state: DayState): string {
   return [
     `Hive Atlas #${day}: I drew ${s.name} from memory`,
     '',
-    ...emojiGrid(mask, 8, s.w / s.h).split('\n').map((l) => l + '  '),
+    ...emojiCompare(mask, targetMask(s), 10, s.w / s.h).split('\n').map((l) => l + '  '),
+    '',
+    EMOJI_KEY,
     '',
     `Match ${you.score}% · par ${state.par}%${streak}`,
   ].join('\n');
@@ -286,7 +288,7 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
   ]);
   const names = topRaw.length ? await st.hMGet(`d:${prev}:u`, topRaw.map((t) => t.member)) : [];
   const mask = hiveMask(counts, n);
-  const hs = Math.round(iou(mask, targetMask(s)) * 100);
+  const hs = scoreOf(mask, targetMask(s));
   const p = parOf(s);
   // names without the u/ prefix, so the recap does not ping anyone
   const top = topRaw.map((t, i) => {
@@ -296,7 +298,9 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
   return [
     `Yesterday's hive (#${prev}): ${n} ${n === 1 ? 'player' : 'players'} drew ${s.name} from memory. Where at least half of them drew:`,
     '',
-    ...emojiGrid(mask, 8, s.w / s.h).split('\n').map((l) => l + '  '),
+    ...emojiCompare(mask, targetMask(s), 10, s.w / s.h).split('\n').map((l) => l + '  '),
+    '',
+    EMOJI_KEY,
     '',
     `The hive's drawing matches the real outline ${hs}% (par ${p.par}%).`,
     '',

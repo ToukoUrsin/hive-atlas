@@ -1,7 +1,8 @@
 // Scoring core shared by the client (instant preview) and the server (the score that counts).
 // A drawing is a list of strokes; each stroke is a list of [x, y] points.
 // Drawing and target are both fitted to their bounding box, rasterised on a
-// GRID x GRID mask over that box, and compared by intersection over union.
+// GRID x GRID mask over that box, and compared two ways: area overlap (intersection over union)
+// and outline match (how much of each edge lies within 2 cells of the other's edge). The score is the mean.
 
 export const GRID = 64;
 export const CELLS = GRID * GRID;
@@ -166,9 +167,56 @@ export function iou(a: Uint8Array, b: Uint8Array): number {
   return uni ? inter / uni : 0;
 }
 
-/** 0-100 integer match score. */
+/** Edge cells of a mask: set cells with an unset 4-neighbour or on the grid border. */
+export function edgeOf(m: Uint8Array): Uint8Array {
+  const e = new Uint8Array(CELLS);
+  for (let y = 0; y < GRID; y++)
+    for (let x = 0; x < GRID; x++) {
+      const i = y * GRID + x;
+      if (!m[i]) continue;
+      if (x === 0 || y === 0 || x === GRID - 1 || y === GRID - 1 || !m[i - 1] || !m[i + 1] || !m[i - GRID] || !m[i + GRID]) e[i] = 1;
+    }
+  return e;
+}
+
+/** outline tolerance: 2 cells of 64, about 3% of the frame */
+const NEAR: [number, number][] = [];
+for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy <= 4) NEAR.push([dx, dy]);
+
+/** share of the edge cells of `a` that lie near some edge cell of `b` */
+function nearShare(a: Uint8Array, b: Uint8Array): number {
+  let n = 0, k = 0;
+  for (let i = 0; i < CELLS; i++) {
+    if (!a[i]) continue;
+    n++;
+    const x = i % GRID, y = (i / GRID) | 0;
+    for (const [dx, dy] of NEAR) {
+      const X = x + dx, Y = y + dy;
+      if (X >= 0 && Y >= 0 && X < GRID && Y < GRID && b[Y * GRID + X]) {
+        k++;
+        break;
+      }
+    }
+  }
+  return n ? k / n : 0;
+}
+
+/** Outline match 0-1: F1 of the two edges, each counted as matched within 2 cells of the other. */
+export function outlineMatch(a: Uint8Array, b: Uint8Array): number {
+  const ea = edgeOf(a), eb = edgeOf(b);
+  const p = nearShare(ea, eb), r = nearShare(eb, ea);
+  return p + r ? (2 * p * r) / (p + r) : 0;
+}
+
+/** The score parts, each 0-100: area overlap, outline match, and the score (their mean). */
+export function scoreParts(a: Uint8Array, target: Uint8Array): { area: number; outline: number; score: number } {
+  const ar = iou(a, target), ol = outlineMatch(a, target);
+  return { area: Math.round(ar * 100), outline: Math.round(ol * 100), score: Math.round((ar + ol) * 50) };
+}
+
+/** 0-100 integer match score: mean of area overlap and outline match. */
 export function scoreOf(a: Uint8Array | null, target: Uint8Array): number {
-  return a ? Math.round(iou(a, target) * 100) : 0;
+  return a ? scoreParts(a, target).score : 0;
 }
 
 /** Naive baselines: an oval inscribed in the frame, and the whole frame. */
@@ -264,7 +312,34 @@ export function fromB64(s: string): Uint8Array {
   return Uint8Array.from(out);
 }
 
-/** 8-wide emoji picture of a mask for sharing in comments. */
+/**
+ * Two masks as an emoji picture: 🟩 both, 🟧 only in `a` (drawn where there is no land),
+ * 🟥 only in `b` (land that was missed), ⬜ neither.
+ */
+export function emojiCompare(a: Uint8Array, b: Uint8Array, cols = 10, aspect = 1): string {
+  const rows = Math.max(3, Math.min(12, Math.round(cols / Math.max(0.2, aspect))));
+  const lines: string[] = [];
+  for (let r = 0; r < rows; r++) {
+    let line = '';
+    for (let c = 0; c < cols; c++) {
+      let na = 0, nb = 0, tot = 0;
+      for (let y = Math.floor((r * GRID) / rows); y < Math.floor(((r + 1) * GRID) / rows); y++)
+        for (let x = Math.floor((c * GRID) / cols); x < Math.floor(((c + 1) * GRID) / cols); x++) {
+          tot++;
+          na += a[y * GRID + x]!;
+          nb += b[y * GRID + x]!;
+        }
+      const ia = na / Math.max(1, tot) >= 0.4, ib = nb / Math.max(1, tot) >= 0.4;
+      line += ia && ib ? '🟩' : ia ? '🟧' : ib ? '🟥' : '⬜';
+    }
+    lines.push(line);
+  }
+  return lines.join('\n');
+}
+
+export const EMOJI_KEY = '🟩 matched · 🟧 drawn off the map · 🟥 missed';
+
+/** Single-mask emoji picture (kept for tools). */
 export function emojiGrid(mask: Uint8Array, cols = 8, aspect = 1): string {
   const rows = Math.max(3, Math.min(10, Math.round(cols / Math.max(0.2, aspect))));
   const lines: string[] = [];
