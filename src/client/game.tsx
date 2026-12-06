@@ -4,7 +4,7 @@ import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, u
 import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
 import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse } from '../shared/api';
-import { TIER_NAMES, tierOf, weekdayOf } from '../shared/days';
+import { TIER_NAMES, TIME_LIMIT_MS, tierOf, weekdayOf } from '../shared/days';
 import { drawingMask, joinStrokes, normalize, scoreParts, shapeMask, type ShapeDef, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
 import { REDDIT_GAME_URL } from '../shared/links';
@@ -14,7 +14,7 @@ import { useFit } from './components/useFit';
 import { Compare, CountUp, Hive, Histogram, Thumb } from './components/Views';
 import { useCountdown } from './components/useCountdown';
 
-const TIME_LIMIT = 30_000;
+const TIME_LIMIT = TIME_LIMIT_MS;
 /** least enclosed area (share of the frame) that counts as an outline */
 const MIN_AREA = 0.02;
 

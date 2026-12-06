@@ -3,12 +3,28 @@
   "compilerOptions": {
     "outDir": "../dist/types/preview",
     "tsBuildInfoFile": "../dist/types/preview/tsconfig.tsbuildinfo",
-    "types": ["node"],
-    "lib": ["DOM", "ES2023"],
+    "types": [
+      "node"
+    ],
+    "lib": [
+      "DOM",
+      "ES2023"
+    ],
     "exactOptionalPropertyTypes": false,
     "rootDir": ".."
   },
-  "include": ["../src/preview/**/*", "../tools/measure.ts"],
+  "include": [
+    "../src/preview/**/*",
+    "../tools/measure.ts",
+    "film-drawing.json"
+  ],
   "exclude": [],
-  "references": [{ "path": "./tsconfig.shared.json" }, { "path": "./tsconfig.server.json" }]
+  "references": [
+    {
+      "path": "./tsconfig.shared.json"
+    },
+    {
+      "path": "./tsconfig.server.json"
+    }
+  ]
 }

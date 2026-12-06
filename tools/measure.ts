@@ -2,7 +2,8 @@
 // Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 import { CELLS, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
 import { SHAPES, parOf, rescoreAll, shapeForDay, submit, targetMask, dayState } from '../src/server/core/game';
-import { EPOCH, tierOf } from '../src/shared/days';
+import { EPOCH, TIME_LIMIT_MS, tierOf } from '../src/shared/days';
+import filmDrawing from './film-drawing.json';
 import { memStore } from '../src/preview/memstore';
 
 const checks: { name: string; ok: boolean; detail?: string }[] = [];
@@ -82,6 +83,8 @@ const out = {
   grid: 64,
   cells: CELLS,
   shapes: perShape.length,
+  time_limit_s: TIME_LIMIT_MS / 1000,
+  film_drawing: { shape: 'italy', file: 'tools/film-drawing.json', note: 'the drawing played in the demo film: a crude Italy authored by hand from memory, not traced from the real outline', ...scoreParts(drawingMask(filmDrawing as Stroke[])!, targetMask(SHAPES.find((s) => s.id === 'italy')!)) },
   par_median: pars[Math.floor(pars.length / 2)],
   par_min: pars[0],
   par_max: pars[pars.length - 1],

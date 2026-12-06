@@ -4,6 +4,8 @@
 
 export const EPOCH = Date.UTC(2026, 11, 1);
 const DAY_MS = 86_400_000;
+/** How long a player has to draw, from the first touch. */
+export const TIME_LIMIT_MS = 30_000;
 
 export function dayOf(ts: number): number {
   return Math.floor((ts - EPOCH) / DAY_MS) + 1;
