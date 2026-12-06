@@ -29,7 +29,7 @@ Your drawing and the real shape are both fitted to their bounding box (so size a
 
 The match score is the mean of the two, 0-100%. Area alone forgives a blob; the outline half rewards getting the coastline, peninsulas and bays in the right place.
 
-Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are measured on every shape: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two. Across the 49 shapes par ranges from 17% to 73% (median 42%). For example Italy: oval 31%, so par 31%; Canada: the oval gets 59% on area but only 22% on outline, so par 41%; Germany, which is nearly round, has par 73%. Beating par means your drawing carries real information about the shape.
+Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are drawn on every shape through the same path as a player's drawing: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two, so a plain oval drawn on the pad scores exactly par. Across the 49 shapes par ranges from 17% (Japan) to 72% (Egypt), median 41%. For example Italy: oval 30%, so par 30%; Canada: the oval gets 59% on area but only 21% on outline, so par 40%; Germany, which is nearly round, has par 72%. Beating par means your drawing carries real information about the shape.
 
 A tracing of the true outline scores 95-100% (below 100 only where a shape has holes or touching parts, such as Lesotho inside South Africa or the islands in Lake Victoria, which an outline drawing fills in).
 
@@ -42,59 +42,59 @@ npm ci
 npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 ```
 
-`numbers.json` in this repo was measured on commit `68a9749` (2026-12-06); all 68 checks pass.
+`numbers.json` in this repo was measured on commit `4d1d94e` (2026-12-06); all 70 checks pass.
 
 | Shape | Tier | Oval | Box | Par | Perfect trace |
 |---|---|---|---|---|---|
-| Italy | Easy | 31% | 25% | 31% (oval) | 100% |
+| Italy | Easy | 30% | 25% | 30% (oval) | 100% |
 | Florida | Easy | 25% | 33% | 33% (box) | 100% |
 | India | Easy | 35% | 28% | 35% (oval) | 100% |
-| California | Easy | 28% | 40% | 40% (box) | 100% |
+| California | Easy | 29% | 40% | 40% (box) | 100% |
 | Madagascar | Easy | 36% | 41% | 41% (box) | 100% |
 | Brazil | Easy | 44% | 34% | 44% (oval) | 100% |
-| Texas | Easy | 48% | 38% | 48% (oval) | 100% |
+| Texas | Easy | 47% | 38% | 47% (oval) | 100% |
 | Iceland | Easy | 53% | 43% | 53% (oval) | 100% |
 | Australia | Easy | 54% | 47% | 54% (oval) | 100% |
-| Sri Lanka | Easy | 62% | 51% | 62% (oval) | 100% |
-| Nevada | Easy | 49% | 70% | 70% (box) | 100% |
-| Egypt | Easy | 59% | 72% | 72% (box) | 100% |
+| Sri Lanka | Easy | 63% | 51% | 63% (oval) | 100% |
+| Nevada | Easy | 52% | 70% | 70% (box) | 100% |
+| Egypt | Easy | 61% | 72% | 72% (box) | 100% |
 | Japan | Medium | 15% | 17% | 17% (box) | 100% |
-| New Zealand | Medium | 19% | 20% | 20% (box) | 100% |
-| Cuba | Medium | 23% | 26% | 26% (box) | 100% |
-| Chile | Medium | 27% | 26% | 27% (oval) | 100% |
+| New Zealand | Medium | 18% | 20% | 20% (box) | 100% |
+| Cuba | Medium | 24% | 26% | 26% (box) | 100% |
+| Chile | Medium | 28% | 26% | 28% (oval) | 100% |
 | Somalia | Medium | 19% | 27% | 27% (box) | 100% |
 | Mexico | Medium | 30% | 25% | 30% (oval) | 100% |
 | Vietnam | Medium | 30% | 28% | 30% (oval) | 100% |
 | Sweden | Medium | 32% | 36% | 36% (box) | 100% |
-| Great Britain | Medium | 37% | 36% | 37% (oval) | 100% |
-| Thailand | Medium | 37% | 29% | 37% (oval) | 100% |
-| China | Medium | 40% | 34% | 40% (oval) | 100% |
-| Argentina | Medium | 42% | 36% | 42% (oval) | 100% |
+| Great Britain | Medium | 38% | 36% | 38% (oval) | 100% |
+| Thailand | Medium | 35% | 29% | 35% (oval) | 100% |
+| China | Medium | 38% | 34% | 38% (oval) | 100% |
+| Argentina | Medium | 40% | 36% | 40% (oval) | 100% |
 | Spain | Medium | 45% | 43% | 45% (oval) | 100% |
 | Louisiana | Medium | 45% | 46% | 46% (box) | 100% |
-| South Africa | Medium | 46% | 40% | 46% (oval) | 96% |
-| Finland | Medium | 48% | 41% | 48% (oval) | 100% |
-| Ireland | Medium | 48% | 44% | 48% (oval) | 100% |
-| Lake Victoria | Medium | 49% | 38% | 49% (oval) | 95% |
-| Portugal | Medium | 50% | 45% | 50% (oval) | 99% |
-| France | Medium | 55% | 41% | 55% (oval) | 100% |
-| Idaho | Medium | 38% | 61% | 61% (box) | 100% |
-| Oklahoma | Medium | 43% | 62% | 62% (box) | 100% |
-| Turkey | Medium | 70% | 52% | 70% (oval) | 100% |
+| South Africa | Medium | 45% | 40% | 45% (oval) | 96% |
+| Finland | Medium | 49% | 41% | 49% (oval) | 100% |
+| Ireland | Medium | 47% | 44% | 47% (oval) | 100% |
+| Lake Victoria | Medium | 48% | 38% | 48% (oval) | 95% |
+| Portugal | Medium | 49% | 45% | 49% (oval) | 99% |
+| France | Medium | 54% | 41% | 54% (oval) | 100% |
+| Idaho | Medium | 40% | 61% | 61% (box) | 100% |
+| Oklahoma | Medium | 45% | 62% | 62% (box) | 100% |
+| Turkey | Medium | 69% | 52% | 69% (oval) | 100% |
 | Philippines | Hard | 18% | 20% | 20% (box) | 99% |
-| Indonesia | Hard | 20% | 21% | 21% (box) | 100% |
-| Norway | Hard | 13% | 23% | 23% (box) | 100% |
+| Indonesia | Hard | 19% | 21% | 21% (box) | 100% |
+| Norway | Hard | 14% | 23% | 23% (box) | 100% |
 | Greece | Hard | 30% | 27% | 30% (oval) | 100% |
 | Croatia | Hard | 31% | 23% | 31% (oval) | 100% |
-| Maryland | Hard | 28% | 36% | 36% (box) | 100% |
-| Peru | Hard | 40% | 36% | 40% (oval) | 100% |
-| Canada | Hard | 41% | 36% | 41% (oval) | 100% |
-| Lake Superior | Hard | 42% | 37% | 42% (oval) | 95% |
+| Maryland | Hard | 30% | 36% | 36% (box) | 100% |
+| Peru | Hard | 39% | 36% | 39% (oval) | 100% |
+| Canada | Hard | 40% | 36% | 40% (oval) | 100% |
+| Lake Superior | Hard | 41% | 37% | 41% (oval) | 95% |
 | Massachusetts | Hard | 45% | 38% | 45% (oval) | 100% |
-| Mongolia | Hard | 49% | 37% | 49% (oval) | 100% |
-| Ukraine | Hard | 57% | 42% | 57% (oval) | 100% |
-| Poland | Hard | 61% | 54% | 61% (oval) | 100% |
-| Germany | Hard | 73% | 52% | 73% (oval) | 100% |
+| Mongolia | Hard | 48% | 37% | 48% (oval) | 100% |
+| Ukraine | Hard | 55% | 42% | 55% (oval) | 100% |
+| Poland | Hard | 63% | 54% | 63% (oval) | 100% |
+| Germany | Hard | 72% | 52% | 72% (oval) | 100% |
 
 ## Architecture
 
