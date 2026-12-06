@@ -2,19 +2,19 @@
 
 **Draw a country from memory. Then see how all of Reddit drew it.**
 
-Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (49 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every player's drawing of that shape stacked into one heat map. With more players it sharpens into a crowd-drawn map.
+Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (49 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every player's drawing of that shape stacked into one heat map. A dashed line marks where at least half of the players drew: the crowd's own map of the shape.
 
-- Reddit game (playtest subreddit): (link added at submission)
-- App listing: (link added at submission)
+- Reddit game (test subreddit r/hive_atlas_dev, devvit-dev-bot installed): https://www.reddit.com/r/hive_atlas_dev/comments/1yebljd/hive_atlas_6_draw_canada_from_memory/
+- App listing: https://developers.reddit.com/apps/hive-atlas
 - Web preview (same game logic, no Reddit login, its own small hive): https://hk-redditgameofday2026.fly.dev
 - Video (under 1 minute): (link added at submission)
 
 ## How to play
 
 1. Open today's post and tap **Start drawing**.
-2. Draw the outline inside the frame. Lift your finger and keep going whenever you want; separate islands count. The clock (30 s) starts when you first touch.
+2. Draw the outline inside the frame. Lift your finger and keep going whenever you want. The prompt says whether islands count for that shape or only the mainland does. The clock (30 s) starts when you first touch; clearing the pad resets it.
 3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %.
-4. Scroll to **The hive** to see everyone's drawings combined, your rank, the score spread, today's top five, and the drawings of other players.
+4. Scroll to **The hive** to see everyone's drawings combined and today's top five. Once there are other players you also see your rank, the score spread and their drawings (**Others' drawings**).
 5. Optional: **Share in comments** posts an emoji picture of your drawing and your score as a comment (only when you tap it). **Show streak as flair** puts your daily streak in your user flair (only when you turn it on).
 6. Come back tomorrow for a new shape. **Past puzzles** lets you play earlier days; those plays go into that day's hive.
 
@@ -37,7 +37,7 @@ npm ci
 npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 ```
 
-`numbers.json` in this repo was measured on commit `dev`; all 63 checks pass: true.
+`numbers.json` in this repo was measured on commit `283aba5` (2026-12-06); all 63 checks pass.
 
 | Shape | Tier | Oval | Box | Par | Perfect trace |
 |---|---|---|---|---|---|
@@ -93,7 +93,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 
 ## Architecture
 
-- `src/client/splash.tsx`: the inline post in the feed: today's prompt, yesterday's hive, player count, your streak.
+- `src/client/splash.tsx`: the inline post in the feed: today's prompt, par, player count, your streak, and yesterday's hive once yesterday had players.
 - `src/client/game.tsx`: the expanded game: drawing pad, reveal, hive, histogram, leaderboard, gallery, archive.
 - `src/shared/geo.ts`: scoring shared by client and server: stroke cleanup, joining strokes into outlines, scanline fill, IoU, baselines, compact stroke encoding, emoji picture.
 - `src/shared/days.ts`: day numbering (Day 1 = 2026-12-01 UTC) and the deterministic shape schedule.

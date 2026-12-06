@@ -1,6 +1,6 @@
 {
-  "measured_at": "2026-12-01T20:00:30.617Z",
-  "commit": "dev",
+  "measured_at": "2026-12-06T15:14:58.923Z",
+  "commit": "283aba5",
   "method": "Drawing and target fitted to their bounding boxes, rasterised on a 64x64 grid, scored by intersection over union (0-100). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.",
   "grid": 64,
   "cells": 4096,
