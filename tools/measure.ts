@@ -79,6 +79,14 @@ check('schedule tier matches shape tier', firstWeeks.every((x) => SHAPES.find((s
   check('a near-flat line is refused', fillOf([[[0.1, 0.5], [0.9, 0.51]]]) < MIN_FILL);
 }
 
+{
+  const drawn = (r: number) => [Array.from({ length: 91 }, (_, i) => [0.5 + r * Math.cos(-Math.PI / 2 + (2 * Math.PI * i) / 90), 0.5 + r * Math.sin(-Math.PI / 2 + (2 * Math.PI * i) / 90)] as [number, number])];
+  const bad = perShape.filter((r) => r.parKind === 'oval' && scoreOf(drawingMask(drawn(0.47))!, targetMask(SHAPES.find((s) => s.id === r.id)!)) !== r.par).map((r) => r.id);
+  check('a plain oval drawn on the pad (90 points, any size) scores exactly par on every oval-par shape', bad.length === 0, bad.join(',') || undefined);
+  const off = perShape.map((r) => ({ id: r.id, d: Math.abs(scoreOf(drawingMask(drawn(0.3))!, targetMask(SHAPES.find((s) => s.id === r.id)!)) - r.oval) })).filter((x) => x.d > 1);
+  check('an oval drawn smaller scores the same oval score within 1 point', off.length === 0, off.map((x) => x.id).join(',') || undefined);
+}
+
 const pars = perShape.map((r) => r.par).sort((x, y) => x - y);
 const byTier = [1, 2, 3].map((t) => {
   const rows = perShape.filter((r) => r.tier === t);

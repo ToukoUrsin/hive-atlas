@@ -230,18 +230,17 @@ export function scoreOf(a: Uint8Array | null, target: Uint8Array): number {
 }
 
 /** Naive baselines: an oval inscribed in the frame, and the whole frame. */
+/** The par baselines go through the same path as a player's drawing, so a plain oval drawn on the pad scores exactly par. */
+export const OVAL_STROKE: Stroke = Array.from({ length: 91 }, (_, i) => {
+  const t = -Math.PI / 2 + (2 * Math.PI * i) / 90;
+  return [0.5 + 0.5 * Math.cos(t), 0.5 + 0.5 * Math.sin(t)] as Pt;
+});
+export const BOX_STROKE: Stroke = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
 export function ovalMask(): Uint8Array {
-  const m = new Uint8Array(CELLS);
-  for (let r = 0; r < GRID; r++)
-    for (let c = 0; c < GRID; c++) {
-      const x = (c + 0.5) / GRID - 0.5;
-      const y = (r + 0.5) / GRID - 0.5;
-      if (x * x + y * y <= 0.25) m[r * GRID + c] = 1;
-    }
-  return m;
+  return drawingMask([OVAL_STROKE])!;
 }
 export function boxMask(): Uint8Array {
-  return new Uint8Array(CELLS).fill(1);
+  return drawingMask([BOX_STROKE])!;
 }
 
 /** Majority vote of the crowd: cells drawn by at least half the players. */
