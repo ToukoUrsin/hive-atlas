@@ -298,7 +298,7 @@ export async function archive(st: Store, now: number, userId: string | null): Pr
 export function shareText(day: number, state: DayState): string {
   const s = shapeForDay(day);
   const you = state.you!;
-  const mask = drawingMask(decodeStrokes(fromB64(you.strokes))) ?? new Uint8Array(CELLS);
+  const mask = drawingMask(decodeStrokes(fromB64(you.strokes)), true) ?? new Uint8Array(CELLS);
   const streak = state.streak > 1 && day === state.today ? ` · ${state.streak}-day streak` : '';
   return [
     `Hive Atlas #${day}: I drew ${s.name} from memory`,
@@ -355,7 +355,7 @@ export async function rescoreAll(st: Store, now: number): Promise<number> {
     for (const [uid, raw] of Object.entries(all)) {
       const rec = JSON.parse(raw) as PlayRec;
       if (rec.v === 2) continue;
-      const score = scoreOf(drawingMask(decodeStrokes(fromB64(rec.k))), t);
+      const score = scoreOf(drawingMask(decodeStrokes(fromB64(rec.k)), true), t);
       await Promise.all([
         st.hIncrBy(`d:${day}:hist`, String(rec.s), -1),
         st.hIncrBy(`d:${day}:hist`, String(score), 1),

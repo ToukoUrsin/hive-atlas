@@ -160,8 +160,9 @@ export function joinStrokes(strokes: Stroke[], gap = 0.12): Stroke[] {
 }
 
 /** Drawing mask: normalise, join, close and fill each outline (even-odd), union of outlines. */
-export function drawingMask(strokes: Stroke[]): Uint8Array | null {
-  const n = normalize(strokes);
+export function drawingMask(strokes: Stroke[], fitted = false): Uint8Array | null {
+  // fitted: the strokes were already fitted to the frame when the play was saved; fitting twice would stretch twice
+  const n = fitted ? strokes : normalize(strokes);
   if (!n) return null;
   const mask = new Uint8Array(CELLS);
   const joined = joinStrokes(n);

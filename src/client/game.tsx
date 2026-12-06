@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
 import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse } from '../shared/api';
 import { TIER_NAMES, TIME_LIMIT_MS, tierOf, weekdayOf } from '../shared/days';
-import { MIN_FILL, drawingMask, fillOf, normalize, scoreParts, shapeMask, type ShapeDef, type Stroke } from '../shared/geo';
+import { MIN_FILL, drawingMask, fillOf, normalize, scoreParts, shapeMask, type Pt, type ShapeDef, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
 import { REDDIT_GAME_URL } from '../shared/links';
 import { strokesFromB64 } from './lib/draw';
@@ -83,8 +83,26 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   }, [s.day, started, strokes]);
   const [now, setNow] = useState(() => Date.now());
   const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 640, 9999, true);
-  const fill = useMemo(() => fillOf(strokes), [strokes]);
-  const valid = !!normalize(strokes) && fill >= MIN_FILL;
+  // On a phone the pad leans toward the screen's shape, so it is not always in the place's
+  // proportions. Before scoring, points go back to the place's own frame, so a drawing with
+  // the right proportions on screen keeps them.
+  const toFrame = useCallback(
+    (st: Stroke[]): Stroke[] => {
+      const sx = fit.w / s.shape.aspect;
+      const sy = fit.h;
+      const m = Math.max(sx, sy);
+      if (!m || Math.abs(sx - sy) < 0.5) return st;
+      return st.map((k) => k.map(([x, y]) => [(x * sx) / m, (y * sy) / m] as Pt));
+    },
+    [fit.w, fit.h, s.shape.aspect]
+  );
+  const framed = useMemo(() => toFrame(strokes), [toFrame, strokes]);
+  // the place's own frame inside the pad, dashed, when the pad is a different shape
+  const gw = Math.min(fit.w, fit.h * s.shape.aspect);
+  const gh = gw / s.shape.aspect;
+  const guide = fit.w > 0 && (fit.w - gw > 6 || fit.h - gh > 6);
+  const fill = useMemo(() => fillOf(framed), [framed]);
+  const valid = !!normalize(framed) && fill >= MIN_FILL;
   const sent = useRef(false);
   useEffect(() => {
     if (!busy) sent.current = false;
@@ -93,8 +111,8 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   const finish = useCallback(() => {
     if (sent.current || !valid) return;
     sent.current = true;
-    onDone(strokes, started ? Math.min(TIME_LIMIT, Date.now() - started) : 0);
-  }, [strokes, started, onDone, valid]);
+    onDone(framed, started ? Math.min(TIME_LIMIT, Date.now() - started) : 0);
+  }, [framed, started, onDone, valid]);
 
   // Undo and Clear never stop the clock once it has started.
   const setPad = useCallback((next: Stroke[]) => setStrokes(next), []);
@@ -109,14 +127,15 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
       // a stroke still under the finger when time runs out is part of the drawing
       const cur = live.current;
       const all = cur && cur.length > 1 ? [...strokes, cur.slice()] : strokes;
-      if (normalize(all)) {
+      const allFramed = toFrame(all);
+      if (normalize(allFramed)) {
         live.current = null;
         // time is up: whatever is on the pad is the try (an open line is closed with a straight edge)
-        const ok = fillOf(all) >= MIN_FILL;
+        const ok = fillOf(allFramed) >= MIN_FILL;
         if (!ok || all !== strokes) toast("Time's up. Your drawing was scored as it is.");
         sent.current = true;
         if (all !== strokes) setStrokes(all);
-        onDone(all, TIME_LIMIT);
+        onDone(allFramed, TIME_LIMIT);
       } else {
         // nothing drawn, so nothing was revealed: the clock starts again at the next touch
         setStrokes([]);
@@ -156,13 +175,19 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
       </div>
       <div ref={fitRef} className="flex-1 min-h-0 flex items-center justify-center px-4 py-3">
         <div className="relative rounded-xl paper-grid shadow-[0_1px_0_var(--color-line),0_8px_24px_rgba(29,36,51,0.08)] ring-1 ring-line" style={{ width: fit.w, height: fit.h }}>
+          {guide && (
+            <div
+              className="absolute pointer-events-none rounded-md border-2 border-dashed border-honey"
+              style={{ width: gw - 8, height: gh - 8, left: (fit.w - gw) / 2 + 4, top: (fit.h - gh) / 2 + 4 }}
+            />
+          )}
           {!strokes.length && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
               <div className="font-display text-[20px] leading-snug">
                 Draw the outline of <b>{s.shape.name}</b>
               </div>
               <div className="text-[13px] text-muted mt-2 max-w-[260px]">
-                Fill the frame. Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch and keeps running.
+                {guide ? 'Fill the dashed frame: it has the shape of ' + s.shape.name + '.' : 'Fill the frame.'} Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch and keeps running.
               </div>
             </div>
           )}
@@ -247,7 +272,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
   const delta = you.score - s.par;
   // the two halves of the score, recomputed here from the same shared code the server scores with
   const parts = useMemo(() => {
-    const m = drawingMask(strokes);
+    const m = drawingMask(strokes, true);
     return m ? scoreParts(m, shapeMask({ ...r.outline, id: '', name: '', kind: '', tier: 1, source: '' } as ShapeDef)) : null;
   }, [strokes, r.outline]);
   const isToday = s.day === s.today;
