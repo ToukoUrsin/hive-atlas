@@ -7,20 +7,27 @@ import type { DayState } from '../shared/api';
 import { TIER_NAMES } from '../shared/days';
 import { closedPath, decodeCounts, paintHive, strokesFromB64, strokesPath } from './lib/draw';
 
+/** art box for the feed card: as large as the card allows, in the shape's proportions */
+function artSize(aspect: number): [number, number] {
+  const maxH = Math.max(96, Math.min(220, innerHeight * 0.42));
+  const maxW = Math.max(120, Math.min(260, innerWidth * 0.36));
+  let w = maxH * aspect, h = maxH;
+  if (w > maxW) { w = maxW; h = w / aspect; }
+  return [Math.round(w), Math.round(h)];
+}
+
 function MiniHive({ hive, players, aspect }: { hive: string; players: number; aspect: number }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     if (ref.current) paintHive(ref.current, decodeCounts(hive), players);
   }, [hive, players]);
-  const h = 104;
-  const w = Math.round(Math.min(150, h * aspect));
-  return <canvas ref={ref} style={{ width: w, height: Math.round(w / aspect), filter: 'blur(1px)' }} />;
+  const [w, h] = artSize(aspect);
+  return <canvas ref={ref} style={{ width: w, height: h, filter: 'blur(1px)' }} />;
 }
 
 function Mine({ b64, aspect }: { b64: string; aspect: number }) {
-  const h = 104;
-  const w = Math.round(Math.min(150, h * aspect));
-  const hh = Math.round(w / aspect);
+  const [w, h] = artSize(aspect);
+  const hh = h;
   const st = strokesFromB64(b64);
   return (
     <svg width={w} height={hh} className="overflow-visible">
@@ -32,11 +39,10 @@ function Mine({ b64, aspect }: { b64: string; aspect: number }) {
 
 function Teaser({ aspect }: { aspect: number }) {
   // The empty frame of today's shape: its proportions are the only hint.
-  const h = 104;
-  const w = Math.round(Math.min(150, h * aspect));
+  const [w, h] = artSize(aspect);
   return (
-    <div className="rounded-lg paper-grid ring-1 ring-line flex items-center justify-center" style={{ width: w, height: Math.round(w / aspect) }}>
-      <span className="font-display text-[28px] text-muted/60">?</span>
+    <div className="rounded-lg paper-grid ring-1 ring-line flex items-center justify-center" style={{ width: w, height: h }}>
+      <span className="font-display text-[44px] text-muted/60">?</span>
     </div>
   );
 }
@@ -57,7 +63,7 @@ export const Splash = () => {
       <div className="text-[11px] tracking-[0.2em] uppercase text-muted font-semibold">
         Hive Atlas{s ? ` · #${s.day} · ${s.label} · ${TIER_NAMES[s.tier as 1 | 2 | 3]}` : ''}
       </div>
-      <div className="flex items-center gap-5">
+      <div className="flex-1 min-h-0 flex items-center gap-5 py-3">
         <div className="flex-1 min-w-0">
           <h1 className="font-display text-[28px] leading-[1.1] font-semibold">
             {s ? (
@@ -82,7 +88,7 @@ export const Splash = () => {
           {s?.yesterday ? (
             <>
               <MiniHive hive={s.yesterday.hive} players={s.yesterday.players} aspect={s.yesterday.aspect} />
-              <div className="text-[10px] text-muted text-center leading-tight max-w-[150px]">
+              <div className="text-[11px] text-muted text-center leading-tight max-w-[220px]">
                 Yesterday {s.yesterday.players} drew {s.yesterday.name}
               </div>
             </>

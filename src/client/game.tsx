@@ -294,13 +294,16 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
               <CountUp to={you.score} />
               <span className="text-[28px]">%</span>
             </div>
-            <div className="text-[13px] text-muted mt-1">
-              match{parts ? <> · area {parts.area}% · outline {parts.outline}%</> : ' with the real shape'}
-            </div>
+            <div className="text-[13px] text-muted mt-1">match with the real shape</div>
+            {parts && (
+              <div className="text-[12px] text-muted tabular-nums">
+                area {parts.area}% · outline {parts.outline}%
+              </div>
+            )}
             <div className="font-display text-[15px] mt-1 rise" style={{ animationDelay: '1.6s' }}>{verdict(you.score, s.par)}</div>
           </div>
           <div className="text-right rise" style={{ animationDelay: '1.4s' }}>
-            <div className={`inline-block rounded-full px-3 py-1 text-[13px] font-semibold ${delta >= 0 ? 'bg-ink text-paper' : 'bg-line text-ink'}`}>
+            <div className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${delta >= 0 ? 'bg-ink text-paper' : 'bg-line text-ink'}`}>
               {delta > 0 ? `beat par by ${delta}` : delta === 0 ? 'on par' : `${-delta} short of par`}
             </div>
             <div className="text-[12px] text-muted mt-1">par {s.par}% = a plain {s.parKind}</div>
