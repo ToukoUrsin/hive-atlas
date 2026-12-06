@@ -206,6 +206,27 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
   const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 340, 300);
   const [hiveRef, hiveFit] = useFit<HTMLDivElement>(s.shape.aspect, 300, 260);
   const [showOutline, setShowOutline] = useState(false);
+  const [morph, setMorph] = useState(0);
+  const morphing = useRef(false);
+  const playMorph = useCallback(() => {
+    if (morphing.current) return;
+    morphing.current = true;
+    const t0 = performance.now();
+    const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+    const step = (now: number) => {
+      const e = now - t0;
+      const v = e < 900 ? ease(e / 900) : e < 1900 ? 1 : e < 2800 ? ease(1 - (e - 1900) / 900) : 0;
+      setMorph(v);
+      if (e < 2800) requestAnimationFrame(step);
+      else morphing.current = false;
+    };
+    requestAnimationFrame(step);
+  }, []);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setTimeout(playMorph, 3200);
+    return () => clearTimeout(t);
+  }, [playMorph]);
   const [gallery, setGallery] = useState<GalleryResponse | null>(null);
   const galleryRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -297,11 +318,14 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
           </div>
         </div>
         <div ref={fitRef} className="mt-4 h-[300px] flex items-center justify-center">
-          <Compare w={fit.w} h={fit.h} strokes={strokes} outline={r.outline} />
+          <Compare w={fit.w} h={fit.h} strokes={strokes} outline={r.outline} morph={morph} />
         </div>
-        <div className="flex justify-center gap-4 text-[12px] text-muted mt-2">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12px] text-muted mt-2">
           <span><span className="inline-block w-3 h-[3px] bg-coral align-middle mr-1" />you</span>
           <span><span className="inline-block w-3 h-[2px] bg-ink align-middle mr-1" />{s.shape.name}</span>
+          <button className="ml-1 rounded-full ring-1 ring-line px-2.5 py-0.5 text-ink font-medium" onClick={playMorph}>
+            Morph yours into {s.shape.name}
+          </button>
         </div>
       </section>
 

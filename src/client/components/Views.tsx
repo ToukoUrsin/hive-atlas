@@ -1,14 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Outline } from '../../shared/api';
 import type { Stroke } from '../../shared/geo';
-import { closedPath, decodeCounts, majorityPath, outlinePath, paintHive, strokesPath } from '../lib/draw';
+import { closedPath, decodeCounts, lerpPath, majorityPath, morphPair, outlinePath, paintHive, strokesPath } from '../lib/draw';
 
 /** Your drawing (fitted to the frame) with the true outline drawn over it. */
-export function Compare({ w, h, strokes, outline, animate = true }: { w: number; h: number; strokes: Stroke[]; outline: Outline; animate?: boolean }) {
+export function Compare({ w, h, strokes, outline, animate = true, morph = 0 }: { w: number; h: number; strokes: Stroke[]; outline: Outline; animate?: boolean; morph?: number }) {
+  const pair = useMemo(() => morphPair(strokes, outline, w, h), [strokes, outline, w, h]);
+  const m = pair && morph > 0 ? lerpPath(pair.a, pair.b, morph) : null;
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="block overflow-visible">
-      <path d={closedPath(strokes, w, h)} fill="rgba(228,87,46,0.16)" fillRule="evenodd" />
-      <path d={strokesPath(strokes, w, h)} fill="none" stroke="#e4572e" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+      {m ? (
+        <path d={m} fill={`rgba(242,179,61,${(0.16 + 0.2 * morph).toFixed(2)})`} stroke="#e4572e" strokeWidth={3} strokeLinejoin="round" />
+      ) : (
+        <>
+          <path d={closedPath(strokes, w, h)} fill="rgba(228,87,46,0.16)" fillRule="evenodd" />
+          <path d={strokesPath(strokes, w, h)} fill="none" stroke="#e4572e" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
       <path
         d={outlinePath(outline, w, h)}
         pathLength={1}

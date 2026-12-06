@@ -121,3 +121,60 @@ export function majorityPath(counts: Uint16Array, players: number, w: number, h:
   }
   return out.join('');
 }
+
+type P = [number, number];
+
+/** n points evenly spaced along a closed ring */
+function resampleClosed(pts: P[], n: number): P[] {
+  const ring = pts.slice();
+  const f = ring[0]!, l = ring[ring.length - 1]!;
+  if (f[0] !== l[0] || f[1] !== l[1]) ring.push(f);
+  const cum = [0];
+  for (let i = 1; i < ring.length; i++) cum.push(cum[i - 1]! + Math.hypot(ring[i]![0] - ring[i - 1]![0], ring[i]![1] - ring[i - 1]![1]));
+  const L = cum[cum.length - 1]! || 1;
+  const out: P[] = [];
+  let j = 0;
+  for (let k = 0; k < n; k++) {
+    const dd = (k * L) / n;
+    while (j < cum.length - 2 && cum[j + 1]! < dd) j++;
+    const seg = cum[j + 1]! - cum[j]! || 1;
+    const t = (dd - cum[j]!) / seg;
+    out.push([ring[j]![0] + (ring[j + 1]![0] - ring[j]![0]) * t, ring[j]![1] + (ring[j + 1]![1] - ring[j]![1]) * t]);
+  }
+  return out;
+}
+
+function signedArea(p: P[]): number {
+  let a = 0;
+  for (let i = 0; i < p.length; i++) {
+    const q = p[i]!, r = p[(i + 1) % p.length]!;
+    a += q[0] * r[1] - r[0] * q[1];
+  }
+  return a / 2;
+}
+
+/** Your longest stroke and the real shape's largest land mass as matched point lists, for the morph. */
+export function morphPair(strokes: Stroke[], o: Outline, w: number, h: number, n = 180): { a: P[]; b: P[] } | null {
+  const s = strokes.reduce<Stroke>((best, x) => (x.length > best.length ? x : best), []);
+  if (s.length < 3 || !o.parts.length) return null;
+  const rings = o.parts.map((p) => p.outer.map(([x, y]) => [(x / o.w) * w, (y / o.h) * h] as P));
+  const ring = rings.reduce((best, r) => (Math.abs(signedArea(r)) > Math.abs(signedArea(best)) ? r : best));
+  const a = resampleClosed(s.map(([x, y]) => [x * w, y * h] as P), n);
+  let b = resampleClosed(ring, n);
+  if (Math.sign(signedArea(a)) !== Math.sign(signedArea(b))) b = b.reverse();
+  let bestK = 0, bestD = Infinity;
+  for (let k = 0; k < n; k++) {
+    let sum = 0;
+    for (let i = 0; i < n && sum < bestD; i++) {
+      const q = a[i]!, r = b[(i + k) % n]!;
+      sum += (q[0] - r[0]) ** 2 + (q[1] - r[1]) ** 2;
+    }
+    if (sum < bestD) { bestD = sum; bestK = k; }
+  }
+  b = b.map((_, i) => b[(i + bestK) % n]!);
+  return { a, b };
+}
+
+export function lerpPath(a: P[], b: P[], t: number): string {
+  return a.map((q, i) => `${i ? 'L' : 'M'}${(q[0] + (b[i]![0] - q[0]) * t).toFixed(1)} ${(q[1] + (b[i]![1] - q[1]) * t).toFixed(1)}`).join('') + 'Z';
+}
