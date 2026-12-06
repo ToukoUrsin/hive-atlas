@@ -74,6 +74,24 @@ export function validDay(day: unknown, today: number): day is number {
   return typeof day === 'number' && Number.isInteger(day) && day >= 1 && day <= today;
 }
 
+/** Why cleanInput refused a drawing, in words a player understands. */
+export function inputProblem(strokes: unknown): string {
+  if (!Array.isArray(strokes) || strokes.length === 0) return 'Draw the shape first.';
+  if (strokes.length > 80) return 'That drawing has too many lines. Clear the pad and draw it again.';
+  let n = 0;
+  for (const s of strokes) n += Array.isArray(s) ? s.length : 0;
+  if (n > 6000) return 'That drawing has too many points. Clear the pad and draw it again.';
+  return 'That drawing could not be read. Clear the pad and draw it again.';
+}
+
+/** The day check, with a clear message for a malformed request. */
+export function dayProblem(day: unknown, today: number): string | null {
+  if (typeof day !== 'number' || !Number.isInteger(day)) return 'Bad request: send the day number and the drawing.';
+  if (day < 1) return 'There is no puzzle for that day.';
+  if (day > today) return 'That day is not open yet.';
+  return null;
+}
+
 export function cleanInput(strokes: unknown): Stroke[] | null {
   if (!Array.isArray(strokes) || strokes.length === 0 || strokes.length > 80) return null;
   let total = 0;
@@ -185,10 +203,11 @@ export type SubmitResult = { ok: true; state: DayState; fresh: boolean } | { ok:
 export async function submit(st: Store, now: number, userId: string | null, username: string | null, body: { day?: unknown; strokes?: unknown; ms?: unknown }): Promise<SubmitResult> {
   const today = dayOf(now);
   if (!userId) return { ok: false, status: 401, message: 'Log in to add your drawing to the hive.' };
-  if (!validDay(body.day, today)) return { ok: false, status: 400, message: 'That day is not open yet.' };
+  const dp = dayProblem(body.day, today);
+  if (dp || !validDay(body.day, today)) return { ok: false, status: 400, message: dp ?? 'That day is not open yet.' };
   const day = body.day;
   const strokes = cleanInput(body.strokes);
-  if (!strokes) return { ok: false, status: 400, message: 'Draw the shape first.' };
+  if (!strokes) return { ok: false, status: 400, message: inputProblem(body.strokes) };
   const norm = normalize(strokes);
   const mask = drawingMask(strokes);
   if (!norm || !mask) return { ok: false, status: 400, message: 'That drawing is too small. Fill the frame.' };
@@ -224,11 +243,13 @@ export async function submit(st: Store, now: number, userId: string | null, user
 /** Score a drawing without saving it (logged-out players). */
 export async function tryOnly(st: Store, now: number, body: { day?: unknown; strokes?: unknown; ms?: unknown }): Promise<SubmitResult> {
   const today = dayOf(now);
-  if (!validDay(body.day, today)) return { ok: false, status: 400, message: 'That day is not open yet.' };
+  const dp = dayProblem(body.day, today);
+  if (dp || !validDay(body.day, today)) return { ok: false, status: 400, message: dp ?? 'That day is not open yet.' };
   const day = body.day;
   const strokes = cleanInput(body.strokes);
-  const norm = strokes && normalize(strokes);
-  const mask = strokes && drawingMask(strokes);
+  if (!strokes) return { ok: false, status: 400, message: inputProblem(body.strokes) };
+  const norm = normalize(strokes);
+  const mask = drawingMask(strokes);
   if (!norm || !mask) return { ok: false, status: 400, message: 'That drawing is too small. Fill the frame.' };
   const s = shapeForDay(day);
   const rec: PlayRec = { s: scoreOf(mask, targetMask(s)), k: toB64(encodeStrokes(norm)), n: 'you', t: 0, at: now };

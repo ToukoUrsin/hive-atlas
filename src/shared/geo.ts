@@ -157,6 +157,16 @@ export function drawingMask(strokes: Stroke[]): Uint8Array | null {
   return markLines(joined, mask, true);
 }
 
+/** Share of its own frame a drawing fills once its lines are closed, as the scorer sees it. A bare line fills almost none. */
+export const MIN_FILL = 0.12;
+export function fillOf(strokes: Stroke[]): number {
+  const m = drawingMask(strokes);
+  if (!m) return 0;
+  let n = 0;
+  for (let i = 0; i < CELLS; i++) n += m[i]!;
+  return n / CELLS;
+}
+
 export function iou(a: Uint8Array, b: Uint8Array): number {
   let inter = 0, uni = 0;
   for (let i = 0; i < CELLS; i++) {

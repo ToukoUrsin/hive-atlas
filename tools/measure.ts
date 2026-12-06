@@ -1,6 +1,6 @@
 // Measures every number the README and the video use, and checks the game's invariants.
 // Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
-import { CELLS, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
+import { CELLS, MIN_FILL, fillOf, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
 import { SHAPES, parOf, rescoreAll, shapeForDay, submit, targetMask, dayState } from '../src/server/core/game';
 import { EPOCH, TIME_LIMIT_MS, tierOf } from '../src/shared/days';
 import filmDrawing from './film-drawing.json';
@@ -69,6 +69,15 @@ check('streak grows on the next day', next.ok && next.state.streak === 2);
 // Schedule: weekday difficulty curve.
 const firstWeeks = Array.from({ length: 28 }, (_, i) => i + 1).map((d) => ({ day: d, tier: tierOf(d), shape: shapeForDay(d).id }));
 check('schedule tier matches shape tier', firstWeeks.every((x) => SHAPES.find((s) => s.id === x.shape)!.tier === x.tier));
+
+{
+  const ring = (cx: number, cy: number, r: number, n = 40): Stroke => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos((i / n) * 2 * Math.PI), cy + r * Math.sin((i / n) * 2 * Math.PI)] as [number, number]);
+  const eight: Stroke = Array.from({ length: 81 }, (_, i) => { const t = (i / 80) * 2 * Math.PI; return [0.5 + 0.4 * Math.sin(t), 0.5 + 0.3 * Math.sin(2 * t)] as [number, number]; });
+  check('a tiny closed circle in a corner is accepted', fillOf([ring(0.05, 0.05, 0.03)]) >= MIN_FILL);
+  check('a closed figure eight is accepted', fillOf([eight]) >= MIN_FILL);
+  check('a bare diagonal line is not accepted as an outline', fillOf([[[0.1, 0.1], [0.5, 0.5], [0.9, 0.9]]]) < MIN_FILL);
+  check('a near-flat line is refused', fillOf([[[0.1, 0.5], [0.9, 0.51]]]) < MIN_FILL);
+}
 
 const pars = perShape.map((r) => r.par).sort((x, y) => x - y);
 const byTier = [1, 2, 3].map((t) => {

@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
 import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse } from '../shared/api';
 import { TIER_NAMES, TIME_LIMIT_MS, tierOf, weekdayOf } from '../shared/days';
-import { drawingMask, joinStrokes, normalize, scoreParts, shapeMask, type ShapeDef, type Stroke } from '../shared/geo';
+import { MIN_FILL, drawingMask, fillOf, normalize, scoreParts, shapeMask, type ShapeDef, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
 import { REDDIT_GAME_URL } from '../shared/links';
 import { strokesFromB64 } from './lib/draw';
@@ -16,21 +16,6 @@ import { useCountdown } from './components/useCountdown';
 
 const TIME_LIMIT = TIME_LIMIT_MS;
 /** least enclosed area (share of the frame) that counts as an outline */
-const MIN_AREA = 0.02;
-
-function enclosedArea(strokes: Stroke[]): number {
-  let total = 0;
-  for (const p of joinStrokes(strokes)) {
-    let a = 0;
-    for (let i = 0; i < p.length; i++) {
-      const [x1, y1] = p[i]!;
-      const [x2, y2] = p[(i + 1) % p.length]!;
-      a += x1 * y2 - x2 * y1;
-    }
-    total += Math.abs(a) / 2;
-  }
-  return total;
-}
 
 type Phase = 'loading' | 'draw' | 'result' | 'archive' | 'error';
 
@@ -97,17 +82,18 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   }, [s.day, started, strokes]);
   const [now, setNow] = useState(() => Date.now());
   const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 640);
-  const valid = !!normalize(strokes) && enclosedArea(strokes) >= MIN_AREA;
+  const fill = useMemo(() => fillOf(strokes), [strokes]);
+  const valid = !!normalize(strokes) && fill >= MIN_FILL;
   const sent = useRef(false);
   useEffect(() => {
     if (!busy) sent.current = false;
   }, [busy]);
 
   const finish = useCallback(() => {
-    if (sent.current || !normalize(strokes) || enclosedArea(strokes) < MIN_AREA) return;
+    if (sent.current || !valid) return;
     sent.current = true;
     onDone(strokes, started ? Math.min(TIME_LIMIT, Date.now() - started) : 0);
-  }, [strokes, started, onDone]);
+  }, [strokes, started, onDone, valid]);
 
   // Undo and Clear never stop the clock once it has started.
   const setPad = useCallback((next: Stroke[]) => setStrokes(next), []);
@@ -117,7 +103,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
       if (sent.current) return;
       if (normalize(strokes)) {
         // time is up: whatever is on the pad is the try (an open line is closed with a straight edge)
-        if (!valid) toast("Time's up. Your line was closed with a straight edge and scored.");
+        if (!valid) toast("Time's up. Your drawing was scored as it is.");
         sent.current = true;
         onDone(strokes, TIME_LIMIT);
       } else {
@@ -173,7 +159,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
         </div>
       </div>
       {strokes.length > 0 && !valid && !busy && (
-        <div className="px-4 pb-2 text-center text-[13px] text-muted shrink-0">Close the outline to finish. When time runs out, the pad is scored as it is.</div>
+        <div className="px-4 pb-2 text-center text-[13px] text-muted shrink-0">Draw an outline that encloses the shape to finish. When time runs out, the pad is scored as it is.</div>
       )}
       <div className="flex gap-2 px-4 pb-4 shrink-0">
         <button
