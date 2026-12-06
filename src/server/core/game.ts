@@ -67,7 +67,8 @@ function liveStreak(u: UserRec, today: number) {
   return u.last >= today - 1 ? u.streak : 0;
 }
 
-type PlayRec = { s: number; k: string; n: string; t: number; at: number };
+/** v: 2 = scored as mean of area and outline (v1 plays were area only and are re-scored by rescoreAll) */
+type PlayRec = { s: number; k: string; n: string; t: number; at: number; v?: number };
 
 export function validDay(day: unknown, today: number): day is number {
   return typeof day === 'number' && Number.isInteger(day) && day >= 1 && day <= today;
@@ -194,7 +195,7 @@ export async function submit(st: Store, now: number, userId: string | null, user
   const s = shapeForDay(day);
   const score = scoreOf(mask, targetMask(s));
   const ms = typeof body.ms === 'number' && Number.isFinite(body.ms) ? Math.max(0, Math.min(600_000, Math.round(body.ms))) : 0;
-  const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now };
+  const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now, v: 2 };
   // One play per user per day: the first write wins, a double submit returns the stored play.
   const fresh = (await st.hSetNX(`d:${day}:u`, userId, JSON.stringify(rec))) === 1;
   if (fresh) {
@@ -307,6 +308,31 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
     ...(top.length ? ['Best drawings:', '', ...top.map((t) => t + '  '), ''] : []),
     "Today's shape is in the post above: 30 seconds, one try.",
   ].join('\n');
+}
+
+/** Re-score plays stored before the current scoring (v1: area only) from their saved strokes. Idempotent. */
+export async function rescoreAll(st: Store, now: number): Promise<number> {
+  const today = dayOf(now);
+  let n = 0;
+  for (let day = 1; day <= today; day++) {
+    const all = await st.hGetAll(`d:${day}:u`);
+    const t = targetMask(shapeForDay(day));
+    for (const [uid, raw] of Object.entries(all)) {
+      const rec = JSON.parse(raw) as PlayRec;
+      if (rec.v === 2) continue;
+      const score = scoreOf(drawingMask(decodeStrokes(fromB64(rec.k))), t);
+      await Promise.all([
+        st.hIncrBy(`d:${day}:hist`, String(rec.s), -1),
+        st.hIncrBy(`d:${day}:hist`, String(score), 1),
+        st.zAdd(`d:${day}:lb`, { member: uid, score }),
+      ]);
+      rec.s = score;
+      rec.v = 2;
+      await st.hSet(`d:${day}:u`, { [uid]: JSON.stringify(rec) });
+      n++;
+    }
+  }
+  return n;
 }
 
 export { GRID };

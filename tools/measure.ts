@@ -1,7 +1,7 @@
 // Measures every number the README and the video use, and checks the game's invariants.
 // Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 import { CELLS, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
-import { SHAPES, parOf, shapeForDay, submit, targetMask, dayState } from '../src/server/core/game';
+import { SHAPES, parOf, rescoreAll, shapeForDay, submit, targetMask, dayState } from '../src/server/core/game';
 import { EPOCH, tierOf } from '../src/shared/days';
 import { memStore } from '../src/preview/memstore';
 
@@ -49,6 +49,21 @@ check('outline hidden before you play', fresh.reveal === null && fresh.you === n
 check('streak starts at 1 on today', c.ok && c.state.streak === 1);
 const next = await submit(st, now + 86_400_000, 'u4', 'dee', { day: 11, strokes: square, ms: 1 });
 check('streak grows on the next day', next.ok && next.state.streak === 2);
+
+// Re-scoring an old (area-only) play gives the same score as a fresh submit of the same strokes.
+{
+  const st2 = memStore();
+  const r0 = await submit(st2, now, 'u9', 'old', { day: 10, strokes: square, ms: 1 });
+  const raw = JSON.parse((await st2.hGet('d:10:u', 'u9'))!);
+  raw.s = 7; delete raw.v;
+  await st2.hSet('d:10:u', { u9: JSON.stringify(raw) });
+  await st2.hIncrBy('d:10:hist', String(r0.ok ? r0.state.you!.score : 0), -1);
+  await st2.hIncrBy('d:10:hist', '7', 1);
+  const n1 = await rescoreAll(st2, now);
+  const n2 = await rescoreAll(st2, now);
+  const after = await dayState(st2, now, 10, 'u9', 'old');
+  check('re-score restores the current score once', n1 === 1 && n2 === 0 && r0.ok && after.you!.score === r0.state.you!.score && after.reveal!.hist.reduce((a3, b3) => a3 + b3, 0) === 1);
+}
 
 // Schedule: weekday difficulty curve.
 const firstWeeks = Array.from({ length: 28 }, (_, i) => i + 1).map((d) => ({ day: d, tier: tierOf(d), shape: shapeForDay(d).id }));
