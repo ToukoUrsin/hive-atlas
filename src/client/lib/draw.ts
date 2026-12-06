@@ -40,11 +40,11 @@ export function paintHive(canvas: HTMLCanvasElement, counts: Uint16Array, player
   for (let i = 0; i < CELLS; i++) {
     const v = Math.min(1, counts[i]! / max);
     if (v <= 0) continue;
-    // honey (low agreement) -> ember (everyone agrees)
+    // light honey (low agreement) -> deep amber (everyone agrees)
     const t = Math.min(1, v * 1.15);
-    const r = Math.round(242 + (194 - 242) * t);
-    const g = Math.round(179 + (65 - 179) * t);
-    const b = Math.round(61 + (12 - 61) * t);
+    const r = Math.round(246 + (214 - 246) * t);
+    const g = Math.round(196 + (112 - 196) * t);
+    const b = Math.round(92 + (10 - 92) * t);
     img.data[i * 4] = r;
     img.data[i * 4 + 1] = g;
     img.data[i * 4 + 2] = b;

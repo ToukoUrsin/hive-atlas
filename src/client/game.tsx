@@ -1,3 +1,4 @@
+import '@fontsource-variable/fraunces/opsz.css';
 import './index.css';
 
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
