@@ -181,7 +181,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
               style={{ width: gw - 8, height: gh - 8, left: (fit.w - gw) / 2 + 4, top: (fit.h - gh) / 2 + 4 }}
             />
           )}
-          {!strokes.length && (
+          {!strokes.length && !started && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
               <div className="font-display text-[20px] leading-snug">
                 Draw the outline of <b>{s.shape.name}</b>

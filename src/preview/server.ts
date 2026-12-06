@@ -5,7 +5,7 @@ import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { getCookie, setCookie } from 'hono/cookie';
 import { dayOf } from '../shared/days';
-import { archive, dayState, gallery, submit, validDay } from '../server/core/game';
+import { archive, dayState, gallery, submit, tryOnly, validDay } from '../server/core/game';
 import { memStore } from './memstore';
 
 const store = memStore();
@@ -29,9 +29,26 @@ app.get('/api/state', async (c) => {
   const v = visitor(c);
   return c.json(await dayState(store, now, day, v.userId, v.username));
 });
+// Visitors here are cookies, not accounts, so a fresh cookie could replay the outline revealed after a play.
+// Each network address adds at most PER_IP drawings a day to the hive and leaderboard; later ones are scored but not saved.
+const PER_IP = 3;
+const saved = new Map<string, number>();
+function ipOf(c: Context) {
+  return c.req.header('fly-client-ip') ?? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+}
 app.post('/api/submit', async (c) => {
   const v = visitor(c);
-  const r = await submit(store, Date.now(), v.userId, v.username, await c.req.json().catch(() => ({})));
+  const body = await c.req.json().catch(() => ({}));
+  const now = Date.now();
+  const key = `${dayOf(now)}:${ipOf(c)}`;
+  const mine = await store.hGet(`d:${(body as { day?: unknown })?.day}:u`, v.userId);
+  if (!mine && (saved.get(key) ?? 0) >= PER_IP) {
+    const t = await tryOnly(store, now, body);
+    if (!t.ok) return c.json({ status: 'error', message: t.message }, t.status as 400);
+    return c.json({ type: 'submit', state: t.state, saved: false });
+  }
+  const r = await submit(store, now, v.userId, v.username, body);
+  if (r.ok && r.fresh) saved.set(key, (saved.get(key) ?? 0) + 1);
   if (!r.ok) return c.json({ status: 'error', message: r.message }, r.status as 400);
   return c.json({ type: 'submit', state: r.state });
 });
