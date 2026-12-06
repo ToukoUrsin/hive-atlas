@@ -35,7 +35,7 @@ app.get('/api/state', async (c) => {
   return c.json(await dayState(store, now, day, v.userId, v.username));
 });
 // Visitors here are cookies, not accounts, so a fresh cookie could replay the outline revealed after a play.
-// Each network address adds at most PER_IP drawings a day to the hive and leaderboard; later ones are scored but not saved.
+// Each network address adds at most PER_IP drawings per puzzle per day to the hive and leaderboard; later ones are scored but not saved.
 const PER_IP = 3;
 const saved = new Map<string, number>();
 // drawings over the limit, kept per visitor and day so a reload shows the same result instead of a fresh try
@@ -47,7 +47,7 @@ app.post('/api/submit', async (c) => {
   const v = visitor(c);
   const body = await c.req.json().catch(() => ({}));
   const now = Date.now();
-  const key = `${dayOf(now)}:${ipOf(c)}`;
+  const key = `${dayOf(now)}:${String((body as { day?: unknown })?.day)}:${ipOf(c)}`;
   const mine = await store.hGet(`d:${(body as { day?: unknown })?.day}:u`, v.userId);
   if (!mine && (saved.get(key) ?? 0) >= PER_IP) {
     const t = await tryOnly(store, now, body);

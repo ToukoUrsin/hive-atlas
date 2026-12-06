@@ -224,12 +224,15 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   );
 }
 
+/** Within this many points of par counts as on par: a blob lands there too. */
+const NEAR = 2;
+
 function verdict(score: number, par: number): string {
   if (score >= 85) return 'Cartographer grade.';
   if (score >= 70) return 'Anyone would recognise it.';
   if (score - par >= 10) return 'Clearly better than a blob.';
-  if (score > par) return 'Just beat the blob.';
-  if (score === par) return 'Tied with the blob.';
+  if (score - par > NEAR) return 'Better than a blob.';
+  if (Math.abs(score - par) <= NEAR) return 'About what a blob scores.';
   if (score >= 25) return 'Abstract, but brave.';
   return 'Bold new borders.';
 }
@@ -346,8 +349,8 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
             <div className="font-display text-[15px] mt-1 rise" style={{ animationDelay: '1.6s' }}>{verdict(you.score, s.par)}</div>
           </div>
           <div className="text-right rise" style={{ animationDelay: '1.4s' }}>
-            <div className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${delta >= 0 ? 'bg-ink text-paper' : 'bg-line text-ink'}`}>
-              {delta > 0 ? `beat par by ${delta}` : delta === 0 ? 'on par' : `${-delta} short of par`}
+            <div className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${delta > NEAR ? 'bg-ink text-paper' : 'bg-line text-ink'}`}>
+              {delta > NEAR ? `beat par by ${delta}` : delta >= -NEAR ? 'on par' : `${-delta} short of par`}
             </div>
             <div className="text-[12px] text-muted mt-1">par {s.par}% = a plain {s.parKind}</div>
           </div>
@@ -432,7 +435,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
       {!s.loggedIn && (
         <p className="mx-4 mt-3 text-[13px] text-muted text-center">
           {import.meta.env.VITE_PREVIEW === '1'
-            ? 'Your drawing is scored but not saved: this web preview adds at most 3 drawings a day from one network address to the hive.'
+            ? 'Your drawing is scored but not saved: this web preview adds at most 3 drawings of a puzzle a day from one network address to the hive.'
             : 'Log in to Reddit to add your drawing to the hive and keep a streak.'}
         </p>
       )}
@@ -644,7 +647,7 @@ export const App = () => {
       </div>
       {preview && (
         <a href={REDDIT_GAME_URL} className="block shrink-0 text-center text-[12px] bg-ink text-paper py-1.5 px-3">
-          Web preview. Hive Atlas is a Reddit app that posts this game every day in a subreddit →
+          Web preview. On Reddit, Hive Atlas posts this game as a new post every day. How it works →
         </a>
       )}
     </div>
