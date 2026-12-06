@@ -42,7 +42,7 @@ npm ci
 npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 ```
 
-`numbers.json` in this repo was measured on commit `c7a7391` (2026-12-06); all 64 checks pass.
+`numbers.json` in this repo was measured on commit `1f33783` (2026-12-06); all 64 checks pass.
 
 | Shape | Tier | Oval | Box | Par | Perfect trace |
 |---|---|---|---|---|---|
