@@ -1,11 +1,11 @@
 import './index.css';
 
-import { StrictMode, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
 import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse } from '../shared/api';
 import { TIER_NAMES, tierOf, weekdayOf } from '../shared/days';
-import { normalize, type Stroke } from '../shared/geo';
+import { joinStrokes, normalize, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
 import { REDDIT_GAME_URL } from '../shared/links';
 import { strokesFromB64 } from './lib/draw';
@@ -15,6 +15,22 @@ import { Compare, CountUp, Hive, Histogram, Thumb } from './components/Views';
 import { useCountdown } from './components/useCountdown';
 
 const TIME_LIMIT = 30_000;
+/** least enclosed area (share of the frame) that counts as an outline */
+const MIN_AREA = 0.02;
+
+function enclosedArea(strokes: Stroke[]): number {
+  let total = 0;
+  for (const p of joinStrokes(strokes)) {
+    let a = 0;
+    for (let i = 0; i < p.length; i++) {
+      const [x1, y1] = p[i]!;
+      const [x2, y2] = p[(i + 1) % p.length]!;
+      a += x1 * y2 - x2 * y1;
+    }
+    total += Math.abs(a) / 2;
+  }
+  return total;
+}
 
 type Phase = 'loading' | 'draw' | 'result' | 'archive' | 'error';
 
@@ -47,28 +63,47 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   const [started, setStarted] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 640);
-  const valid = !!normalize(strokes);
+  const valid = !!normalize(strokes) && enclosedArea(strokes) >= MIN_AREA;
   const sent = useRef(false);
   useEffect(() => {
     if (!busy) sent.current = false;
   }, [busy]);
 
   const finish = useCallback(() => {
-    if (sent.current || !normalize(strokes)) return;
+    if (sent.current || !normalize(strokes) || enclosedArea(strokes) < MIN_AREA) return;
     sent.current = true;
     onDone(strokes, started ? Date.now() - started : 0);
   }, [strokes, started, onDone]);
 
+  // Undo/Clear back to an empty pad also resets the clock: it starts again at the next touch.
+  const setPad = useCallback((next: Stroke[]) => {
+    setStrokes(next);
+    if (!next.length) setStarted(null);
+  }, []);
+  const expire = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    expire.current = () => {
+      if (valid) finish();
+      else {
+        // nothing scoreable when the clock ran out: nothing was revealed, so start over
+        setStrokes([]);
+        setStarted(null);
+        toast("Time's up and there was no outline to score. Try again.");
+      }
+    };
+  });
+
   useEffect(() => {
     if (!started) return;
-    const id = setInterval(() => setNow(Date.now()), 100);
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t - started >= TIME_LIMIT) expire.current();
+    }, 100);
     return () => clearInterval(id);
   }, [started]);
 
   const left = started ? Math.max(0, TIME_LIMIT - (now - started)) : TIME_LIMIT;
-  useEffect(() => {
-    if (started && left === 0) finish();
-  }, [left, started, finish]);
 
   return (
     <div className="flex flex-col h-full">
@@ -87,32 +122,35 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
         <div className="h-full bg-coral transition-[width] duration-100 ease-linear" style={{ width: `${(left / TIME_LIMIT) * 100}%` }} />
       </div>
       <div ref={fitRef} className="flex-1 min-h-0 flex items-center justify-center px-4 py-3">
-        <div className="relative rounded-xl paper-grid shadow-[0_1px_0_#e2dacb,0_8px_24px_rgba(29,36,51,0.08)] ring-1 ring-line" style={{ width: fit.w, height: fit.h }}>
+        <div className="relative rounded-xl paper-grid shadow-[0_1px_0_var(--color-line),0_8px_24px_rgba(29,36,51,0.08)] ring-1 ring-line" style={{ width: fit.w, height: fit.h }}>
           {!strokes.length && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
               <div className="font-display text-[20px] leading-snug">
                 Draw the outline of <b>{s.shape.name}</b>
               </div>
               <div className="text-[13px] text-muted mt-2 max-w-[260px]">
-                Fill the frame. Lift your finger anytime and keep going. Islands count. The clock starts when you touch.
+                Fill the frame. Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch.
               </div>
             </div>
           )}
-          <DrawPad w={fit.w} h={fit.h} strokes={strokes} onStrokes={setStrokes} onStart={() => setStarted((t) => t ?? Date.now())} disabled={busy} />
+          <DrawPad w={fit.w} h={fit.h} strokes={strokes} onStrokes={setPad} onStart={() => setStarted((t) => t ?? Date.now())} disabled={busy} />
         </div>
       </div>
+      {strokes.length > 0 && !valid && !busy && (
+        <div className="px-4 pb-2 text-center text-[13px] text-muted shrink-0">Draw a closed outline to finish.</div>
+      )}
       <div className="flex gap-2 px-4 pb-4 shrink-0">
         <button
           className="h-12 px-4 rounded-full border border-line bg-card text-[15px] disabled:opacity-40"
           disabled={!strokes.length || busy}
-          onClick={() => setStrokes((x) => x.slice(0, -1))}
+          onClick={() => setPad(strokes.slice(0, -1))}
         >
           Undo
         </button>
         <button
           className="h-12 px-4 rounded-full border border-line bg-card text-[15px] disabled:opacity-40"
           disabled={!strokes.length || busy}
-          onClick={() => setStrokes([])}
+          onClick={() => setPad([])}
         >
           Clear
         </button>
@@ -132,7 +170,8 @@ function verdict(score: number, par: number): string {
   if (score >= 85) return 'Cartographer grade.';
   if (score >= 70) return 'Anyone would recognise it.';
   if (score - par >= 10) return 'Clearly better than a blob.';
-  if (score >= par) return 'Just beat the blob.';
+  if (score > par) return 'Just beat the blob.';
+  if (score === par) return 'Tied with the blob.';
   if (score >= 25) return 'Abstract, but brave.';
   return 'Bold new borders.';
 }
@@ -145,6 +184,10 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
   const [hiveRef, hiveFit] = useFit<HTMLDivElement>(s.shape.aspect, 300, 260);
   const [showOutline, setShowOutline] = useState(false);
   const [gallery, setGallery] = useState<GalleryResponse | null>(null);
+  const galleryRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (gallery) galleryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [gallery]);
   const [busy, setBusy] = useState<string | null>(null);
   const countdown = useCountdown(s.msToNext);
   const delta = you.score - s.par;
@@ -237,7 +280,7 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
           </div>
         </div>
         <p className="text-[13px] text-muted mt-1">
-          Every drawing of {s.shape.name} stacked into one map. Darker = more people drew there.
+          Every drawing of {s.shape.name} stacked into one map. Darker = more people drew there; the dashed line is where most players agree.
         </p>
         <div ref={hiveRef} className="mt-3 h-[260px] flex items-center justify-center">
           <Hive w={hiveFit.w} h={hiveFit.h} hive={r.hive} players={r.players} outline={r.outline} showOutline={showOutline} />
@@ -296,7 +339,7 @@ function ResultScreen({ s, onArchive, onState }: { s: DayState; onArchive: () =>
       )}
 
       {gallery && (
-        <section className="mx-4 mt-3 rounded-2xl bg-card ring-1 ring-line p-4">
+        <section ref={galleryRef} className="mx-4 mt-3 rounded-2xl bg-card ring-1 ring-line p-4 scroll-mt-3">
           <h2 className="font-display text-[18px] font-semibold">How others drew {s.shape.name}</h2>
           {gallery.items.length === 0 ? (
             <p className="text-[13px] text-muted mt-2">Nobody else yet. Check back later today.</p>

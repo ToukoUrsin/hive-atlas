@@ -49,7 +49,7 @@ export function parOf(s: ShapeDef): { par: number; parKind: 'oval' | 'box'; oval
 }
 
 function info(s: ShapeDef): ShapeInfo {
-  return { id: s.id, name: s.name, kind: s.kind, tier: s.tier, aspect: s.w / s.h };
+  return { id: s.id, name: s.name, kind: s.kind, tier: s.tier, aspect: s.w / s.h, parts: s.parts.length };
 }
 
 function countsToB64(c: Uint16Array): string {

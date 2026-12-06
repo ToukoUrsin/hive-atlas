@@ -11,7 +11,9 @@ export function navigateTo(url: string) {
 
 export function showToast(text: string | { text: string }) {
   const msg = typeof text === 'string' ? text : text.text;
+  document.querySelectorAll('[data-toast]').forEach((t) => t.remove());
   const el = document.createElement('div');
+  el.dataset.toast = '1';
   el.textContent = msg;
   el.setAttribute('role', 'status');
   el.style.cssText =

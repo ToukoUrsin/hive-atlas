@@ -5,6 +5,8 @@ export type ShapeInfo = {
   tier: number;
   /** box aspect: width / height */
   aspect: number;
+  /** number of separate land masses in the outline (1 = mainland only) */
+  parts: number;
 };
 
 export type Outline = { w: number; h: number; parts: { outer: [number, number][]; holes: [number, number][][] }[] };

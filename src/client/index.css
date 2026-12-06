@@ -14,8 +14,25 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #15171c;
+    --color-card: #1e2128;
+    --color-ink: #ece6da;
+    --color-muted: #a0a4ae;
+    --color-line: #343842;
+    --color-sea: #22303a;
+  }
+  .paper-grid {
+    background-image:
+      linear-gradient(to right, rgba(236, 230, 218, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(236, 230, 218, 0.06) 1px, transparent 1px) !important;
+  }
+}
+
 html,
 body {
+  color-scheme: light dark;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);

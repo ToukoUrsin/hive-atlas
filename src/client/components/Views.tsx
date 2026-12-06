@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Outline } from '../../shared/api';
 import type { Stroke } from '../../shared/geo';
-import { closedPath, decodeCounts, outlinePath, paintHive, strokesPath } from '../lib/draw';
+import { closedPath, decodeCounts, majorityPath, outlinePath, paintHive, strokesPath } from '../lib/draw';
 
 /** Your drawing (fitted to the frame) with the true outline drawn over it. */
 export function Compare({ w, h, strokes, outline, animate = true }: { w: number; h: number; strokes: Stroke[]; outline: Outline; animate?: boolean }) {
@@ -13,11 +13,10 @@ export function Compare({ w, h, strokes, outline, animate = true }: { w: number;
         d={outlinePath(outline, w, h)}
         pathLength={1}
         fill="none"
-        stroke="#1d2433"
+        style={{ stroke: 'var(--color-ink)', ...(animate ? { animationDelay: '0.35s' } : {}) }}
         strokeWidth={2.25}
         strokeLinejoin="round"
         className={animate ? 'draw-in' : ''}
-        style={animate ? { animationDelay: '0.35s' } : {}}
       />
     </svg>
   );
@@ -26,15 +25,20 @@ export function Compare({ w, h, strokes, outline, animate = true }: { w: number;
 /** The crowd's drawings stacked into one heat map, with the true outline on top. */
 export function Hive({ w, h, hive, players, outline, showOutline }: { w: number; h: number; hive: string; players: number; outline?: Outline | null; showOutline: boolean }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  const counts = useMemo(() => decodeCounts(hive), [hive]);
   useEffect(() => {
-    if (ref.current) paintHive(ref.current, decodeCounts(hive), players);
-  }, [hive, players]);
+    if (ref.current) paintHive(ref.current, counts, players);
+  }, [counts, players]);
+  const crowd = useMemo(() => majorityPath(counts, players, w, h), [counts, players, w, h]);
   return (
     <div className="relative" style={{ width: w, height: h }}>
-      <canvas ref={ref} className="absolute inset-0" style={{ width: w, height: h, filter: `blur(${Math.max(1, (w / 64) * 0.7).toFixed(1)}px)` }} />
+      <canvas ref={ref} className="absolute inset-0" style={{ width: w, height: h, filter: `blur(${Math.max(1, (w / 64) * 0.5).toFixed(1)}px)` }} />
+      <svg width={w} height={h} className="absolute inset-0">
+        <path d={crowd} fill="none" style={{ stroke: 'var(--color-ink)' }} strokeOpacity={0.7} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="6 5" />
+      </svg>
       {outline && (
         <svg width={w} height={h} className={`absolute inset-0 transition-opacity duration-500 ${showOutline ? 'opacity-100' : 'opacity-0'}`}>
-          <path d={outlinePath(outline, w, h)} fill="none" stroke="#1d2433" strokeWidth={1.75} strokeLinejoin="round" />
+          <path d={outlinePath(outline, w, h)} fill="none" style={{ stroke: 'var(--color-ink)' }} strokeWidth={1.75} strokeLinejoin="round" />
         </svg>
       )}
     </div>
