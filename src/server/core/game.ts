@@ -155,6 +155,7 @@ async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null
     hist,
     rank,
     tied,
+    counted: !!userId,
     beat: you && players > 1 ? Math.round((below / (players - 1)) * 100) : null,
     top,
     commented: !!commented,

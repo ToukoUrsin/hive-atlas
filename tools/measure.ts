@@ -103,6 +103,19 @@ check('schedule tier matches shape tier', firstWeeks.every((x) => SHAPES.find((s
   check('a request body of null or a number is refused with a message, not a crash', !!nul && !nul.ok && !!num && !num.ok);
 }
 
+// junk that fills the frame (a scribble, a 12-stroke zigzag, 13 parallel lines) must not beat par
+const ZIG: Stroke[] = [Array.from({ length: 13 }, (_, i) => [i % 2 ? 1 : 0, i / 12] as [number, number])];
+const SCRIBBLE: Stroke[] = [Array.from({ length: 200 }, (_, i) => [0.5 + 0.45 * Math.sin(i * 0.37), 0.5 + 0.45 * Math.cos(i * 0.53)] as [number, number])];
+const HATCH: Stroke[] = Array.from({ length: 13 }, (_, i) => [[0, i / 12], [1, i / 12]] as Stroke);
+const junk = SHAPES.map((s) => {
+  const t = targetMask(s);
+  const par = parOf(s).par;
+  const worst = Math.max(...[ZIG, SCRIBBLE, HATCH].map((d) => scoreOf(drawingMask(d)!, t)));
+  return { id: s.id, over: worst - par };
+});
+const beat = junk.filter((j) => j.over > 0);
+check('a scribble, a zigzag or a page of parallel lines does not beat par on at least 40 of the shapes (archipelagos and thin countries are the exceptions)', junk.length - beat.length >= 40, `beats par on ${beat.length} of ${junk.length}: ${beat.map((b) => b.id + ' +' + b.over).join(', ')}`);
+
 const pars = perShape.map((r) => r.par).sort((x, y) => x - y);
 const byTier = [1, 2, 3].map((t) => {
   const rows = perShape.filter((r) => r.tier === t);
@@ -112,7 +125,7 @@ const byTier = [1, 2, 3].map((t) => {
 const out = {
   measured_at: new Date().toISOString(),
   commit: process.env.GIT_COMMIT ?? 'uncommitted',
-  method: 'Drawing and target fitted to their bounding boxes, rasterised on a 64x64 grid, scored 0-100 as the mean of area overlap (intersection over union) and outline match (F1 of the two edges, an edge cell counts when it lies within 2 cells of the other edge). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.',
+  method: 'Drawing fitted to the frame (long side fills it, short side stretched at most 1.3x as much), target stretched to the frame; the region the drawn lines enclose is filled solid; both rasterised on a 64x64 grid and scored 0-100 as the mean of area overlap (intersection over union) and outline match (F0.5 of precision = share of every drawn line within 2 cells of the real edge, and recall = share of the real edge within 2 cells of the drawing\'s edge). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.',
   grid: 64,
   cells: CELLS,
   shapes: perShape.length,

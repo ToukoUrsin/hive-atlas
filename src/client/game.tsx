@@ -187,7 +187,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
                 Draw the outline of <b>{s.shape.name}</b>
               </div>
               <div className="text-[13px] text-muted mt-2 max-w-[260px]">
-                {guide ? 'Fill the dashed frame: it has the shape of ' + s.shape.name + '.' : 'Fill the frame.'} Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch and keeps running.
+                {guide ? 'The dashed frame has the proportions of ' + s.shape.name + '. Size and position do not matter: your drawing is fitted to it.' : 'Size and position do not matter: your drawing is fitted to the frame.'} Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch and keeps running.
               </div>
             </div>
           )}
@@ -374,10 +374,13 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
         <p className="text-[13px] text-muted mt-1">
           Every drawing of {s.shape.name} stacked into one map. Darker = more people drew there; the dashed line is where most players agree.
         </p>
-        <div ref={hiveRef} className="mt-3 h-[260px] flex items-center justify-center">
+        {r.players === 0 && (
+          <p className="text-[14px] mt-3">Nobody's drawing of {s.shape.name} is in the hive yet.</p>
+        )}
+        <div ref={hiveRef} className={`mt-3 h-[260px] flex items-center justify-center ${r.players === 0 ? 'hidden' : ''}`}>
           <Hive w={hiveFit.w} h={hiveFit.h} hive={r.hive} players={r.players} outline={r.outline} showOutline={showOutline} />
         </div>
-        <div className="flex items-center justify-between mt-3">
+        <div className={`flex items-center justify-between mt-3 ${r.players === 0 ? 'hidden' : ''}`}>
           <button className="text-[13px] font-medium underline underline-offset-4 decoration-line" onClick={() => setShowOutline((v) => !v)}>
             {showOutline ? 'Hide' : 'Show'} the real outline
           </button>
@@ -390,7 +393,8 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
             <div className="text-[13px] mb-2">
               {r.rank !== null && (
                 <>
-                  Rank <b>{r.rank}</b> of {r.players}
+                  {r.counted ? 'Rank' : 'You would rank'} <b>{r.rank}</b> of {r.counted ? r.players : r.players + 1}
+                  {!r.counted && <span className="text-muted"> (your drawing is scored but not saved)</span>}
                 </>
               )}
               {r.tied > 0 && <span className="text-muted"> · tied with {r.tied} {r.tied === 1 ? 'other' : 'others'}</span>}
@@ -638,7 +642,7 @@ export const App = () => {
       </div>
       {preview && (
         <a href={REDDIT_GAME_URL} className="block shrink-0 text-center text-[12px] bg-ink text-paper py-1.5 px-3">
-          Web preview of a daily Reddit game. The real one, with the Reddit crowd, runs on Reddit →
+          Web preview of a daily Reddit game. The Reddit version runs as daily posts in r/hive_atlas_dev →
         </a>
       )}
     </div>

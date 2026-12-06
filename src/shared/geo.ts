@@ -159,16 +159,41 @@ export function joinStrokes(strokes: Stroke[], gap = 0.12): Stroke[] {
   return paths;
 }
 
-/** Drawing mask: normalise, join, close and fill each outline (even-odd), union of outlines. */
+/** Fill every cell the outside cannot reach without crossing the mask (4-connected), so lines inside an outline fill nothing extra. */
+function solid(mask: Uint8Array): Uint8Array {
+  const out = new Uint8Array(CELLS).fill(1);
+  const stack: number[] = [];
+  for (let i = 0; i < GRID; i++)
+    for (const c of [i, (GRID - 1) * GRID + i, i * GRID, i * GRID + GRID - 1]) if (!mask[c] && out[c]) { out[c] = 0; stack.push(c); }
+  while (stack.length) {
+    const c = stack.pop()!;
+    const x = c % GRID;
+    for (const d of [x > 0 ? c - 1 : -1, x < GRID - 1 ? c + 1 : -1, c - GRID, c + GRID]) {
+      if (d < 0 || d >= CELLS || mask[d] || !out[d]) continue;
+      out[d] = 0;
+      stack.push(d);
+    }
+  }
+  return out;
+}
+
+/** Every cell a drawing's lines pass through, kept beside its mask for the outline score. */
+const INK = new WeakMap<Uint8Array, Uint8Array>();
+
+/**
+ * Drawing mask: normalise, join and close each outline, mark its lines, and fill the whole
+ * region the lines enclose (solid, union of outlines). A scribble fills its frame like a box.
+ */
 export function drawingMask(strokes: Stroke[], fitted = false): Uint8Array | null {
   // fitted: the strokes were already fitted to the frame when the play was saved; fitting twice would stretch twice
   const n = fitted ? strokes : normalize(strokes);
   if (!n) return null;
-  const mask = new Uint8Array(CELLS);
   const joined = joinStrokes(n);
-  for (const path of joined) fillRings([path], mask);
-  // Also mark the line itself (and the closing segment) so thin shapes count, as in the target mask.
-  return markLines(joined, mask, true);
+  // the line itself (and the closing segment) counts, so thin shapes count, as in the target mask
+  const ink = markLines(joined, new Uint8Array(CELLS), true);
+  const mask = solid(ink);
+  INK.set(mask, ink);
+  return mask;
 }
 
 /** Share of its own frame a drawing fills once its lines are closed, as the scorer sees it. A bare line fills almost none. */
@@ -225,11 +250,22 @@ function nearShare(a: Uint8Array, b: Uint8Array): number {
   return n ? k / n : 0;
 }
 
-/** Outline match 0-1: F1 of the two edges, each counted as matched within 2 cells of the other. */
+/**
+ * Outline match 0-1: F1 of precision (share of the drawing's lines near the real edge; for a drawing
+ * every line drawn counts, so lines inside the outline count against it) and recall (share of the
+ * real edge near the drawing's outer edge), each within 2 cells.
+ */
 export function outlineMatch(a: Uint8Array, b: Uint8Array): number {
   const ea = edgeOf(a), eb = edgeOf(b);
-  const p = nearShare(ea, eb), r = nearShare(eb, ea);
-  return p + r ? (2 * p * r) / (p + r) : 0;
+  const ink = INK.get(a);
+  let lines = ea;
+  if (ink) {
+    lines = ea.slice();
+    for (let i = 0; i < CELLS; i++) if (ink[i]) lines[i] = 1;
+  }
+  const p = nearShare(lines, eb), r = nearShare(eb, ea);
+  // F0.5: precision weighs more, so covering the frame in lines does not buy outline points
+  return p + r ? (1.25 * p * r) / (0.25 * p + r) : 0;
 }
 
 /** The score parts, each 0-100: area overlap, outline match, and the score (their mean). */

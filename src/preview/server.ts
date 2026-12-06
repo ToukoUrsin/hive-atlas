@@ -27,12 +27,19 @@ app.get('/api/state', async (c) => {
   const q = Number(c.req.query('day'));
   const day = validDay(q, dayOf(now)) ? q : dayOf(now);
   const v = visitor(c);
+  const kept = unsaved.get(`${v.userId}:${day}`);
+  if (kept) {
+    const t = await tryOnly(store, now, kept);
+    if (t.ok) return c.json(t.state);
+  }
   return c.json(await dayState(store, now, day, v.userId, v.username));
 });
 // Visitors here are cookies, not accounts, so a fresh cookie could replay the outline revealed after a play.
 // Each network address adds at most PER_IP drawings a day to the hive and leaderboard; later ones are scored but not saved.
 const PER_IP = 3;
 const saved = new Map<string, number>();
+// drawings over the limit, kept per visitor and day so a reload shows the same result instead of a fresh try
+const unsaved = new Map<string, unknown>();
 function ipOf(c: Context) {
   return c.req.header('fly-client-ip') ?? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
 }
@@ -44,6 +51,7 @@ app.post('/api/submit', async (c) => {
   const mine = await store.hGet(`d:${(body as { day?: unknown })?.day}:u`, v.userId);
   if (!mine && (saved.get(key) ?? 0) >= PER_IP) {
     const t = await tryOnly(store, now, body);
+    if (t.ok) unsaved.set(`${v.userId}:${t.state.day}`, body);
     if (!t.ok) return c.json({ status: 'error', message: t.message }, t.status as 400);
     return c.json({ type: 'submit', state: t.state, saved: false });
   }

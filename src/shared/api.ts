@@ -54,6 +54,8 @@ export type Reveal = {
   rank: number | null;
   /** other players with exactly your score */
   tied: number;
+  /** false when this drawing was scored but not saved (logged out, or the preview's per-address limit): it is not in players, the hive or the top list */
+  counted: boolean;
   /** share of players you beat (0-100) */
   beat: number | null;
   top: { name: string; score: number }[];
