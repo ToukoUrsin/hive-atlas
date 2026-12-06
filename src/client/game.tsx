@@ -183,11 +183,13 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
           )}
           {!strokes.length && !started && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
+              <div className="flex flex-col items-center rounded-xl bg-card/90 px-4 py-3">
               <div className="font-display text-[20px] leading-snug">
                 Draw the outline of <b>{s.shape.name}</b>
               </div>
               <div className="text-[13px] text-muted mt-2 max-w-[260px]">
                 {guide ? 'The dashed frame has the proportions of ' + s.shape.name + '. Size and position do not matter: your drawing is fitted to it.' : 'Size and position do not matter: your drawing is fitted to the frame.'} Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch and keeps running.
+              </div>
               </div>
             </div>
           )}
