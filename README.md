@@ -13,7 +13,7 @@ Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is o
 
 1. Open today's post and tap **Start drawing**.
 2. Draw the outline inside the frame. Lift your finger and keep going whenever you want. The prompt says whether islands count for that shape or only the mainland does. The clock (30 s) starts when you first touch and keeps running through Undo, Clear and a reload. When it runs out, whatever is on the pad is scored (an open line is closed with a straight edge).
-3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %, split into its area and outline parts.
+3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %, split into its area and outline parts. A moment later your drawing morphs into the real shape and back (**Morph yours into ...** replays it).
 4. Scroll to **The hive** to see everyone's drawings combined and today's top five. Once there are other players you also see your rank, the score spread and their drawings (**Others' drawings**).
 5. Optional: **Share in comments** posts a 10-wide emoji picture of your drawing against the real shape (🟩 matched, 🟧 drawn off the map, 🟥 missed) and your score as a comment (only when you tap it). **Show streak as flair** puts your daily streak in your user flair (only when you turn it on).
 6. Come back tomorrow for a new shape. Each new daily post gets a pinned comment from the app with yesterday's hive and top three. **Past puzzles** lets you play earlier days; those plays go into that day's hive (they do not count for streaks).
