@@ -67,7 +67,9 @@ function liveStreak(u: UserRec, today: number) {
   return u.last >= today - 1 ? u.streak : 0;
 }
 
-/** v: 2 = scored as mean of area and outline (v1 plays were area only and are re-scored by rescoreAll) */
+/** v: the scoring version a play was scored with; rescoreAll re-scores older plays from their saved strokes.
+ *  1 = area only, 2 = area + outline F1 (even-odd fill), 3 = solid fill + outline F0.5 over every drawn line */
+export const SCORE_V = 3;
 type PlayRec = { s: number; k: string; n: string; t: number; at: number; v?: number };
 
 export function validDay(day: unknown, today: number): day is number {
@@ -228,7 +230,7 @@ export async function submit(st: Store, now: number, userId: string | null, user
   const s = shapeForDay(day);
   const score = scoreOf(mask, targetMask(s));
   const ms = typeof body.ms === 'number' && Number.isFinite(body.ms) ? Math.max(0, Math.min(600_000, Math.round(body.ms))) : 0;
-  const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now, v: 2 };
+  const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now, v: SCORE_V };
   // One play per user per day: the first write wins, a double submit returns the stored play.
   const fresh = (await st.hSetNX(`d:${day}:u`, userId, JSON.stringify(rec))) === 1;
   if (fresh) {
@@ -355,7 +357,7 @@ export async function rescoreAll(st: Store, now: number): Promise<number> {
     const t = targetMask(shapeForDay(day));
     for (const [uid, raw] of Object.entries(all)) {
       const rec = JSON.parse(raw) as PlayRec;
-      if (rec.v === 2) continue;
+      if (rec.v === SCORE_V) continue;
       const score = scoreOf(drawingMask(decodeStrokes(fromB64(rec.k)), true), t);
       await Promise.all([
         st.hIncrBy(`d:${day}:hist`, String(rec.s), -1),
@@ -363,7 +365,7 @@ export async function rescoreAll(st: Store, now: number): Promise<number> {
         st.zAdd(`d:${day}:lb`, { member: uid, score }),
       ]);
       rec.s = score;
-      rec.v = 2;
+      rec.v = SCORE_V;
       await st.hSet(`d:${day}:u`, { [uid]: JSON.stringify(rec) });
       n++;
     }
