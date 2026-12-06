@@ -642,7 +642,7 @@ export const App = () => {
       </div>
       {preview && (
         <a href={REDDIT_GAME_URL} className="block shrink-0 text-center text-[12px] bg-ink text-paper py-1.5 px-3">
-          Web preview of a daily Reddit game. The Reddit version runs as daily posts in r/hive_atlas_dev →
+          Web preview. Hive Atlas is a Reddit app that posts this game every day in a subreddit →
         </a>
       )}
     </div>
