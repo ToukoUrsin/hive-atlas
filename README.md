@@ -118,7 +118,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 
 - Fitting to the bounding box forgives size and position. Proportions are forgiven only up to 1.3x: the drawing's long side fills the frame and its short side is stretched at most 1.3 times as much, so half an outline is not blown up into a whole one (a check in `numbers.json`).
 - A 64 x 64 grid cannot see very small features (thin fjords, tiny islands).
-- On archipelagos and thin countries, where par itself is low, junk can still edge past par: in `numbers.json` a scribble, zigzag or page of parallel lines beats par on 9 of 49 shapes, by up to 11 points (Indonesia).
+- Junk can still edge past par by a few points, mostly on archipelagos and thin countries where par itself is low (a tester's random scribble also beat Canada's par by 2): in `numbers.json` a scribble, zigzag or page of parallel lines beats par on 9 of 49 shapes, by up to 11 points (Indonesia).
 - Until the app is approved for user actions, Reddit posts "Share in comments" from the app account for everyone except the app owner (Devvit playtest behaviour).
 - Streak flair needs the app to have flair permission in the subreddit.
 

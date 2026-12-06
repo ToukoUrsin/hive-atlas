@@ -393,9 +393,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
             <div className="text-[13px] mb-2">
               {r.rank !== null && (
                 <>
-                  {r.counted ? 'Rank' : 'You would rank'} <b>{r.rank}</b> of {r.counted ? r.players : r.players + 1}
-                  {!r.counted && <span className="text-muted"> (your drawing is scored but not saved)</span>}
-                </>
+                  {r.counted ? 'Rank' : 'You would rank'} <b>{r.rank}</b> of {r.counted ? r.players : r.players + 1}                </>
               )}
               {r.tied > 0 && <span className="text-muted"> · tied with {r.tied} {r.tied === 1 ? 'other' : 'others'}</span>}
               {r.beat !== null && r.players >= 10 && <span className="text-muted"> · better than {r.beat}% of players</span>}
@@ -432,7 +430,11 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
         </section>
       )}
       {!s.loggedIn && (
-        <p className="mx-4 mt-3 text-[13px] text-muted text-center">Log in to Reddit to add your drawing to the hive and keep a streak.</p>
+        <p className="mx-4 mt-3 text-[13px] text-muted text-center">
+          {import.meta.env.VITE_PREVIEW === '1'
+            ? 'Your drawing is scored but not saved: this web preview adds at most 3 drawings a day from one network address to the hive.'
+            : 'Log in to Reddit to add your drawing to the hive and keep a streak.'}
+        </p>
       )}
 
       {gallery && (
