@@ -117,7 +117,7 @@ async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null
   const [counts, histRaw, topRaw, commented] = await Promise.all([
     st.getCounts(`d:${day}:hive`),
     st.hGetAll(`d:${day}:hist`),
-    st.zRange(`d:${day}:lb`, 0, 4, { by: 'rank', reverse: true }),
+    st.zRange(`d:${day}:lb`, 0, 24, { by: 'rank', reverse: true }),
     userId ? st.hGet(`d:${day}:cm`, userId) : Promise.resolve(null),
   ]);
   const hist = new Array(10).fill(0) as number[];
@@ -129,16 +129,23 @@ async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null
     if (you && score < you.s) below += n;
   }
   let rank: number | null = null;
+  let tied = 0;
   if (you) {
     let above = 0;
     for (const [k, v] of Object.entries(histRaw)) if (Number(k) > you.s) above += Number(v);
     rank = above + 1;
+    tied = Math.max(0, Number(histRaw[String(you.s)] ?? 0) - (userId ? 1 : 0));
   }
   const names = topRaw.length ? await st.hMGet(`d:${day}:u`, topRaw.map((t) => t.member)) : [];
-  const top = topRaw.map((t, i) => {
-    const rec = names[i] ? (JSON.parse(names[i]!) as PlayRec) : null;
-    return { name: rec?.n ?? 'player', score: t.score };
-  });
+  // equal scores: whoever drew it first is listed first
+  const top = topRaw
+    .map((t, i) => {
+      const rec = names[i] ? (JSON.parse(names[i]!) as PlayRec) : null;
+      return { name: rec?.n ?? 'player', score: t.score, at: rec?.at ?? 0 };
+    })
+    .sort((a, b) => b.score - a.score || a.at - b.at)
+    .slice(0, 5)
+    .map(({ name, score }) => ({ name, score }));
   const hiveScore = scoreOf(hiveMask(counts, players), targetMask(s));
   return {
     outline: { w: s.w, h: s.h, parts: s.parts },
@@ -147,6 +154,7 @@ async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null
     players,
     hist,
     rank,
+    tied,
     beat: you && players > 1 ? Math.round((below / (players - 1)) * 100) : null,
     top,
     commented: !!commented,
@@ -200,7 +208,12 @@ export async function dayState(st: Store, now: number, day: number, userId: stri
 
 export type SubmitResult = { ok: true; state: DayState; fresh: boolean } | { ok: false; status: number; message: string };
 
-export async function submit(st: Store, now: number, userId: string | null, username: string | null, body: { day?: unknown; strokes?: unknown; ms?: unknown }): Promise<SubmitResult> {
+type Body = { day?: unknown; strokes?: unknown; ms?: unknown };
+/** a request body that is not a JSON object (null, a number, a list) reads as an empty one */
+const asBody = (b: unknown): Body => (b && typeof b === 'object' && !Array.isArray(b) ? (b as Body) : {});
+
+export async function submit(st: Store, now: number, userId: string | null, username: string | null, raw: unknown): Promise<SubmitResult> {
+  const body = asBody(raw);
   const today = dayOf(now);
   if (!userId) return { ok: false, status: 401, message: 'Log in to add your drawing to the hive.' };
   const dp = dayProblem(body.day, today);
@@ -241,7 +254,8 @@ export async function submit(st: Store, now: number, userId: string | null, user
 }
 
 /** Score a drawing without saving it (logged-out players). */
-export async function tryOnly(st: Store, now: number, body: { day?: unknown; strokes?: unknown; ms?: unknown }): Promise<SubmitResult> {
+export async function tryOnly(st: Store, now: number, raw: unknown): Promise<SubmitResult> {
+  const body = asBody(raw);
   const today = dayOf(now);
   const dp = dayProblem(body.day, today);
   if (dp || !validDay(body.day, today)) return { ok: false, status: 400, message: dp ?? 'That day is not open yet.' };

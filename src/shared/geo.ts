@@ -99,7 +99,15 @@ export function cleanStrokes(strokes: Stroke[]): Stroke[] {
   });
 }
 
-/** Fit all points to their bounding box -> [0,1]^2. Returns null if the drawing is degenerate. */
+/** How far a drawing's short side may be stretched beyond fitting its long side to the frame. */
+export const MAX_STRETCH = 1.3;
+
+/**
+ * Fit the drawing to the frame: its long side fills the frame, its short side is
+ * stretched at most MAX_STRETCH times as much (centred), so small proportion errors
+ * are forgiven but half an outline is not blown up into a whole one.
+ * Returns null if the drawing is degenerate.
+ */
 export function normalize(strokes: Stroke[]): Stroke[] | null {
   const s = cleanStrokes(strokes);
   if (!s.length) return null;
@@ -114,7 +122,12 @@ export function normalize(strokes: Stroke[]): Stroke[] | null {
   const w = x1 - x0;
   const h = y1 - y0;
   if (w < 0.03 || h < 0.03) return null;
-  return s.map((st) => st.map(([x, y]) => [(x - x0) / w, (y - y0) / h] as Pt));
+  const k = 1 / Math.max(w, h);
+  const sx = Math.min(1 / w, k * MAX_STRETCH);
+  const sy = Math.min(1 / h, k * MAX_STRETCH);
+  const ox = (1 - w * sx) / 2;
+  const oy = (1 - h * sy) / 2;
+  return s.map((st) => st.map(([x, y]) => [ox + (x - x0) * sx, oy + (y - y0) * sy] as Pt));
 }
 
 /**

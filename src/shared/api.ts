@@ -52,6 +52,8 @@ export type Reveal = {
   /** histogram of scores in 10-point buckets 0-9, 10-19 ... 90-100 */
   hist: number[];
   rank: number | null;
+  /** other players with exactly your score */
+  tied: number;
   /** share of players you beat (0-100) */
   beat: number | null;
   top: { name: string; score: number }[];

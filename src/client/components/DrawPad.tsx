@@ -8,10 +8,12 @@ type Props = {
   onStrokes: (s: Stroke[]) => void;
   onStart?: () => void;
   disabled?: boolean;
+  /** told about the stroke under the finger (the same array grows as it is drawn), so a time-out mid-stroke can keep it */
+  onLive?: (s: Stroke | null) => void;
 };
 
 /** Finger/mouse drawing surface. Points are stored in frame units (0..1). */
-export function DrawPad({ w, h, strokes, onStrokes, onStart, disabled = false }: Props) {
+export function DrawPad({ w, h, strokes, onStrokes, onStart, disabled = false, onLive }: Props) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const live = useRef<Stroke | null>(null);
   const strokesRef = useRef(strokes);
@@ -75,6 +77,7 @@ export function DrawPad({ w, h, strokes, onStrokes, onStart, disabled = false }:
         e.preventDefault();
         (e.target as HTMLElement).setPointerCapture(e.pointerId);
         live.current = [toPt(e)];
+        onLive?.(live.current);
         onStart?.();
         paint();
       }}
@@ -92,11 +95,13 @@ export function DrawPad({ w, h, strokes, onStrokes, onStart, disabled = false }:
       onPointerUp={() => {
         const s = live.current;
         live.current = null;
+        onLive?.(null);
         if (s && s.length > 1) onStrokes([...strokesRef.current, s]);
         else paint();
       }}
       onPointerCancel={() => {
         live.current = null;
+        onLive?.(null);
         paint();
       }}
     />

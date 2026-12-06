@@ -87,6 +87,22 @@ check('schedule tier matches shape tier', firstWeeks.every((x) => SHAPES.find((s
   check('an oval drawn smaller scores the same oval score within 1 point', off.length === 0, off.map((x) => x.id).join(',') || undefined);
 }
 
+{
+  // half an outline (the part left of the middle, closed with a straight edge) must not be stretched into a whole one
+  const drops = SHAPES.map((s) => {
+    const big = s.parts.reduce((a2, p) => (p.outer.length > a2.outer.length ? p : a2), s.parts[0]!);
+    const full: Stroke = big.outer.map(([x, y]) => [x / s.w, y / s.h] as [number, number]);
+    const half: Stroke = full.filter(([x]) => x <= 0.5);
+    const t = targetMask(s);
+    return scoreOf(drawingMask([full])!, t) - (half.length > 3 ? scoreOf(drawingMask([half])!, t) : 0);
+  }).sort((x, y) => x - y);
+  const med = drops[Math.floor(drops.length / 2)]!;
+  check('half an outline is not stretched into a whole one: the left half of a perfect trace scores at least 15 points less (median over shapes)', med >= 15, `median drop ${med}`);
+  const nul = await submit(st, now, 'u9', 'n', null).catch(() => null);
+  const num = await submit(st, now, 'u9', 'n', 42).catch(() => null);
+  check('a request body of null or a number is refused with a message, not a crash', !!nul && !nul.ok && !!num && !num.ok);
+}
+
 const pars = perShape.map((r) => r.par).sort((x, y) => x - y);
 const byTier = [1, 2, 3].map((t) => {
   const rows = perShape.filter((r) => r.tier === t);

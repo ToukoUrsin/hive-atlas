@@ -99,14 +99,24 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   // Undo and Clear never stop the clock once it has started.
   const setPad = useCallback((next: Stroke[]) => setStrokes(next), []);
   const expire = useRef<() => void>(() => {});
+  const live = useRef<Stroke | null>(null);
+  const onLive = useCallback((st: Stroke | null) => {
+    live.current = st;
+  }, []);
   useLayoutEffect(() => {
     expire.current = () => {
       if (sent.current) return;
-      if (normalize(strokes)) {
+      // a stroke still under the finger when time runs out is part of the drawing
+      const cur = live.current;
+      const all = cur && cur.length > 1 ? [...strokes, cur.slice()] : strokes;
+      if (normalize(all)) {
+        live.current = null;
         // time is up: whatever is on the pad is the try (an open line is closed with a straight edge)
-        if (!valid) toast("Time's up. Your drawing was scored as it is.");
+        const ok = fillOf(all) >= MIN_FILL;
+        if (!ok || all !== strokes) toast("Time's up. Your drawing was scored as it is.");
         sent.current = true;
-        onDone(strokes, TIME_LIMIT);
+        if (all !== strokes) setStrokes(all);
+        onDone(all, TIME_LIMIT);
       } else {
         // nothing drawn, so nothing was revealed: the clock starts again at the next touch
         setStrokes([]);
@@ -156,7 +166,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
               </div>
             </div>
           )}
-          <DrawPad w={fit.w} h={fit.h} strokes={strokes} onStrokes={setPad} onStart={() => setStarted((t) => t ?? Date.now())} disabled={busy} />
+          <DrawPad w={fit.w} h={fit.h} strokes={strokes} onStrokes={setPad} onStart={() => setStarted((t) => t ?? Date.now())} disabled={busy} onLive={onLive} />
         </div>
       </div>
       {strokes.length > 0 && !valid && !busy && (
@@ -358,6 +368,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
                   Rank <b>{r.rank}</b> of {r.players}
                 </>
               )}
+              {r.tied > 0 && <span className="text-muted"> · tied with {r.tied} {r.tied === 1 ? 'other' : 'others'}</span>}
               {r.beat !== null && r.players >= 10 && <span className="text-muted"> · better than {r.beat}% of players</span>}
             </div>
             <Histogram hist={r.hist} you={you.score} par={s.par} />
