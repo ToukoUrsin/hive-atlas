@@ -29,7 +29,7 @@ Your drawing and the real shape are both fitted to their bounding box (so size a
 
 The match score is the mean of the two, 0-100%. Area alone forgives a blob; the outline half rewards getting the coastline, peninsulas and bays in the right place.
 
-Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are drawn on every shape through the same path as a player's drawing: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two, so a plain oval drawn on the pad scores exactly par. Across the 49 shapes par ranges from 17% (Japan) to 72% (Egypt), median 41%. For example Italy: oval 30%, so par 30%; Canada: the oval gets 59% on area but only 21% on outline, so par 40%; Germany, which is nearly round, has par 72%. Beating par means your drawing carries real information about the shape.
+Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are drawn on every shape through the same path as a player's drawing: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two, so a plain oval drawn on the pad scores exactly par. Across the 49 shapes par ranges from 17% (Japan) to 72% (Egypt, Germany), median 41%. For example Italy: oval 30%, so par 30%; Canada: the oval gets 59% on area but only 21% on outline, so par 40%; Germany, which is nearly round, has par 72%. Beating par means your drawing carries real information about the shape.
 
 A tracing of the true outline scores 95-100% (below 100 only where a shape has holes or touching parts, such as Lesotho inside South Africa or the islands in Lake Victoria, which an outline drawing fills in).
 
