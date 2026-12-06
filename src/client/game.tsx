@@ -81,7 +81,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
     savePad(s.day, started, strokes);
   }, [s.day, started, strokes]);
   const [now, setNow] = useState(() => Date.now());
-  const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 640);
+  const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 640, 9999, true);
   const fill = useMemo(() => fillOf(strokes), [strokes]);
   const valid = !!normalize(strokes) && fill >= MIN_FILL;
   const sent = useRef(false);
