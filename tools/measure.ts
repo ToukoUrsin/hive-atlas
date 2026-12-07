@@ -1,7 +1,7 @@
 // Measures every number the README and the video use, and checks the game's invariants.
 // Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
-import { CELLS, MIN_FILL, fillOf, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
-import { SHAPES, VOTE_FROM, inHive, parOf, places, recapText, rescoreAll, shapeForDay, start, submit, targetMask, dayState, vote } from '../src/server/core/game';
+import { CELLS, MIN_FILL, corners, fillOf, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
+import { MIN_CORNERS, SHAPES, VOTE_FROM, inHive, parOf, places, recapText, rescoreAll, shapeForDay, start, submit, targetMask, dayState, vote } from '../src/server/core/game';
 import { EPOCH, TIME_LIMIT_MS, tierOf } from '../src/shared/days';
 import filmDrawing from './film-drawing.json';
 import { memStore } from '../src/preview/memstore';
@@ -175,6 +175,22 @@ const beat = junk.filter((j) => j.over > 0);
 const enter = junk.filter((j) => j.over > 5);
 check('a scribble, a zigzag or a page of parallel lines reaches the hive (beats par by more than 5) on at most 5% of the shapes', enter.length <= 0.05 * junk.length, `reaches the hive on ${enter.length} of ${junk.length}: ${enter.map((b) => b.id + ' +' + b.over).join(', ')}`);
 check('a scribble, a zigzag or a page of parallel lines does not beat par on at least 90% of the shapes (archipelagos and thin countries are the exceptions)', junk.length - beat.length >= 0.9 * junk.length, `beats par on ${beat.length} of ${junk.length}: ${beat.map((b) => b.id + ' +' + b.over).join(', ')}`);
+
+{
+  // crude straight-line shapes (any triangle on the frame's edge, a box, a 4-sided blob) never shape the hive, whatever they score
+  const P = (k: number): [number, number] => { const t = (k / 8) * 4, g = Math.floor(t), u = t - g; return ([[u, 0], [1, u], [1 - u, 1], [0, 1 - u]] as [number, number][])[g]!; };
+  const crude: Stroke[][] = [[[[0, 0.1], [0.7, 0], [1, 1], [0.3, 0.8], [0, 0.1]]], [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]];
+  for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) crude.push([[P(a), P(b), P(c), P(a)]]);
+  const inn = SHAPES.flatMap((s) => crude.filter((d) => inHive(scoreOf(drawingMask(d)!, targetMask(s)), s, d)).map(() => s.id));
+  check(`a triangle, a box or a 4-sided blob never reaches the hive (${crude.length} crude shapes x ${SHAPES.length} places)`, inn.length === 0, inn.slice(0, 10).join(',') || undefined);
+  const thin = SHAPES.filter((s) => {
+    const big = s.parts.reduce((a2, p) => (p.outer.length > a2.outer.length ? p : a2), s.parts[0]!);
+    const full: Stroke = big.outer.map(([x, y]) => [x / s.w, y / s.h] as [number, number]);
+    full.push(full[0]!);
+    return corners([full]) < MIN_CORNERS + 1;
+  });
+  check(`a perfect trace of every place has more than ${MIN_CORNERS} corners, so the corner rule never keeps a real outline out`, thin.length === 0, thin.map((s) => s.id).join(',') || undefined);
+}
 
 const pars = perShape.map((r) => r.par).sort((x, y) => x - y);
 const byTier = [1, 2, 3].map((t) => {

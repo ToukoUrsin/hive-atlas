@@ -70,6 +70,8 @@ export type Reveal = {
   hivePlayers: number;
   /** your drawing beat par, so it is in the hive (or would be, if saved) */
   inHive: boolean;
+  /** why a scored drawing is not in the hive: at or near par, or too few corners */
+  hiveBlock: 'par' | 'simple' | null;
   /** histogram of scores in 10-point buckets 0-9, 10-19 ... 90-100 */
   hist: number[];
   rank: number | null;

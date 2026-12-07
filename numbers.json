@@ -1,2439 +1,2447 @@
 {
- "measured_at": "2026-12-07T05:15:57.048Z",
- "commit": "80cb612",
- "method": "Drawing fitted to the frame (long side fills it, short side stretched at most 1.3x as much), target stretched to the frame; the region the drawn lines enclose is filled solid; both rasterised on a 64x64 grid and scored 0-100 as the mean of area overlap (intersection over union) and outline match (F0.5 of precision = share of every drawn line within 2 cells of the real edge, and recall = share of the real edge within 2 cells of the drawing's edge). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.",
- "grid": 64,
- "cells": 4096,
- "shapes": 109,
- "time_limit_s": 30,
- "film_drawing": {
-  "shape": "italy",
-  "file": "tools/film-drawing.json",
-  "note": "the drawing played in the demo film: a crude Italy authored by hand from memory, not traced from the real outline",
-  "area": 60,
-  "outline": 53,
-  "score": 56
- },
- "par_median": 47,
- "par_min": 17,
- "par_max": 75,
- "by_tier": [
-  {
-   "tier": 1,
-   "shapes": 21,
-   "meanPar": 47
-  },
-  {
-   "tier": 2,
-   "shapes": 54,
-   "meanPar": 46
-  },
-  {
-   "tier": 3,
-   "shapes": 34,
-   "meanPar": 46
-  }
- ],
- "per_shape": [
-  {
-   "id": "italy",
-   "name": "Italy",
-   "tier": 1,
-   "aspect": 0.827,
-   "cells": 1307,
-   "oval": 32,
-   "box": 26,
-   "ovalArea": 36,
-   "ovalOutline": 28,
-   "par": 32,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "australia",
-   "name": "Australia",
-   "tier": 1,
-   "aspect": 1.283,
-   "cells": 2624,
-   "oval": 54,
-   "box": 47,
-   "ovalArea": 72,
-   "ovalOutline": 36,
-   "par": 54,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "india",
-   "name": "India",
-   "tier": 1,
-   "aspect": 0.98,
-   "cells": 1595,
-   "oval": 35,
-   "box": 28,
-   "ovalArea": 46,
-   "ovalOutline": 25,
-   "par": 35,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "iceland",
-   "name": "Iceland",
-   "tier": 1,
-   "aspect": 1.48,
-   "cells": 2551,
-   "oval": 56,
-   "box": 43,
-   "ovalArea": 71,
-   "ovalOutline": 41,
-   "par": 56,
-   "parKind": "oval",
-   "perfectTrace": 97
-  },
-  {
-   "id": "madagascar",
-   "name": "Madagascar",
-   "tier": 1,
-   "aspect": 0.505,
-   "cells": 2270,
-   "oval": 36,
-   "box": 40,
-   "ovalArea": 57,
-   "ovalOutline": 15,
-   "par": 40,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "sri-lanka",
-   "name": "Sri Lanka",
-   "tier": 1,
-   "aspect": 0.556,
-   "cells": 2754,
-   "oval": 63,
-   "box": 50,
-   "ovalArea": 75,
-   "ovalOutline": 51,
-   "par": 63,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "texas",
-   "name": "Texas",
-   "tier": 1,
-   "aspect": 1.054,
-   "cells": 2036,
-   "oval": 46,
-   "box": 38,
-   "ovalArea": 60,
-   "ovalOutline": 32,
-   "par": 46,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "florida",
-   "name": "Florida",
-   "tier": 1,
-   "aspect": 1.131,
-   "cells": 1391,
-   "oval": 26,
-   "box": 32,
-   "ovalArea": 31,
-   "ovalOutline": 21,
-   "par": 32,
-   "parKind": "box",
-   "perfectTrace": 99
-  },
-  {
-   "id": "california",
-   "name": "California",
-   "tier": 1,
-   "aspect": 0.862,
-   "cells": 1868,
-   "oval": 29,
-   "box": 39,
-   "ovalArea": 43,
-   "ovalOutline": 14,
-   "par": 39,
-   "parKind": "box",
-   "perfectTrace": 99
-  },
-  {
-   "id": "brazil",
-   "name": "Brazil",
-   "tier": 1,
-   "aspect": 0.987,
-   "cells": 2038,
-   "oval": 45,
-   "box": 33,
-   "ovalArea": 59,
-   "ovalOutline": 30,
-   "par": 45,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "egypt",
-   "name": "Egypt",
-   "tier": 1,
-   "aspect": 1.127,
-   "cells": 3295,
-   "oval": 61,
-   "box": 72,
-   "ovalArea": 75,
-   "ovalOutline": 47,
-   "par": 72,
-   "parKind": "box",
-   "perfectTrace": 98
-  },
-  {
-   "id": "nevada",
-   "name": "Nevada",
-   "tier": 1,
-   "aspect": 0.657,
-   "cells": 2994,
-   "oval": 50,
-   "box": 68,
-   "ovalArea": 66,
-   "ovalOutline": 35,
-   "par": 68,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "chile",
-   "name": "Chile",
-   "tier": 2,
-   "aspect": 0.194,
-   "cells": 1113,
-   "oval": 29,
-   "box": 27,
-   "ovalArea": 28,
-   "ovalOutline": 29,
-   "par": 29,
-   "parKind": "oval",
-   "perfectTrace": 97
-  },
-  {
-   "id": "japan",
-   "name": "Japan",
-   "tier": 2,
-   "aspect": 0.9,
-   "cells": 837,
-   "oval": 16,
-   "box": 17,
-   "ovalArea": 20,
-   "ovalOutline": 13,
-   "par": 17,
-   "parKind": "box",
-   "perfectTrace": 98
-  },
-  {
-   "id": "uk",
-   "name": "Great Britain",
-   "tier": 2,
-   "aspect": 0.538,
-   "cells": 2010,
-   "oval": 40,
-   "box": 36,
-   "ovalArea": 51,
-   "ovalOutline": 29,
-   "par": 40,
-   "parKind": "oval",
-   "perfectTrace": 97
-  },
-  {
-   "id": "ireland",
-   "name": "Ireland",
-   "tier": 2,
-   "aspect": 0.672,
-   "cells": 2460,
-   "oval": 49,
-   "box": 45,
-   "ovalArea": 66,
-   "ovalOutline": 32,
-   "par": 49,
-   "parKind": "oval",
-   "perfectTrace": 97
-  },
-  {
-   "id": "france",
-   "name": "France",
-   "tier": 2,
-   "aspect": 1.012,
-   "cells": 2454,
-   "oval": 54,
-   "box": 41,
-   "ovalArea": 71,
-   "ovalOutline": 38,
-   "par": 54,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "spain",
-   "name": "Spain",
-   "tier": 2,
-   "aspect": 1.234,
-   "cells": 2365,
-   "oval": 47,
-   "box": 42,
-   "ovalArea": 62,
-   "ovalOutline": 31,
-   "par": 47,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "mexico",
-   "name": "Mexico",
-   "tier": 2,
-   "aspect": 1.527,
-   "cells": 1469,
-   "oval": 32,
-   "box": 25,
-   "ovalArea": 38,
-   "ovalOutline": 27,
-   "par": 32,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "finland",
-   "name": "Finland",
-   "tier": 2,
-   "aspect": 0.458,
-   "cells": 2446,
-   "oval": 50,
-   "box": 41,
-   "ovalArea": 66,
-   "ovalOutline": 34,
-   "par": 50,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "sweden",
-   "name": "Sweden",
-   "tier": 2,
-   "aspect": 0.434,
-   "cells": 1943,
-   "oval": 32,
-   "box": 36,
-   "ovalArea": 49,
-   "ovalOutline": 15,
-   "par": 36,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "new-zealand",
-   "name": "New Zealand",
-   "tier": 2,
-   "aspect": 0.711,
-   "cells": 952,
-   "oval": 19,
-   "box": 20,
-   "ovalArea": 24,
-   "ovalOutline": 13,
-   "par": 20,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "cuba",
-   "name": "Cuba",
-   "tier": 2,
-   "aspect": 2.997,
-   "cells": 1200,
-   "oval": 23,
-   "box": 26,
-   "ovalArea": 28,
-   "ovalOutline": 18,
-   "par": 26,
-   "parKind": "box",
-   "perfectTrace": 99
-  },
-  {
-   "id": "vietnam",
-   "name": "Vietnam",
-   "tier": 2,
-   "aspect": 0.475,
-   "cells": 1256,
-   "oval": 32,
-   "box": 28,
-   "ovalArea": 34,
-   "ovalOutline": 30,
-   "par": 32,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "turkey",
-   "name": "Turkey",
-   "tier": 2,
-   "aspect": 2.335,
-   "cells": 2946,
-   "oval": 71,
-   "box": 52,
-   "ovalArea": 83,
-   "ovalOutline": 60,
-   "par": 71,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "china",
-   "name": "China",
-   "tier": 2,
-   "aspect": 1.474,
-   "cells": 2088,
-   "oval": 38,
-   "box": 34,
-   "ovalArea": 58,
-   "ovalOutline": 18,
-   "par": 38,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "argentina",
-   "name": "Argentina",
-   "tier": 2,
-   "aspect": 0.532,
-   "cells": 2026,
-   "oval": 42,
-   "box": 36,
-   "ovalArea": 54,
-   "ovalOutline": 30,
-   "par": 42,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "south-africa",
-   "name": "South Africa",
-   "tier": 2,
-   "aspect": 1.138,
-   "cells": 2381,
-   "oval": 46,
-   "box": 40,
-   "ovalArea": 64,
-   "ovalOutline": 28,
-   "par": 46,
-   "parKind": "oval",
-   "perfectTrace": 98
-  },
-  {
-   "id": "thailand",
-   "name": "Thailand",
-   "tier": 2,
-   "aspect": 0.54,
-   "cells": 1636,
-   "oval": 36,
-   "box": 29,
-   "ovalArea": 44,
-   "ovalOutline": 29,
-   "par": 36,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "portugal",
-   "name": "Portugal",
-   "tier": 2,
-   "aspect": 0.49,
-   "cells": 2408,
-   "oval": 50,
-   "box": 45,
-   "ovalArea": 65,
-   "ovalOutline": 35,
-   "par": 50,
-   "parKind": "oval",
-   "perfectTrace": 98
-  },
-  {
-   "id": "somalia",
-   "name": "Somalia",
-   "tier": 2,
-   "aspect": 0.76,
-   "cells": 1214,
-   "oval": 19,
-   "box": 26,
-   "ovalArea": 28,
-   "ovalOutline": 10,
-   "par": 26,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "oklahoma",
-   "name": "Oklahoma",
-   "tier": 2,
-   "aspect": 2.077,
-   "cells": 2647,
-   "oval": 45,
-   "box": 62,
-   "ovalArea": 58,
-   "ovalOutline": 32,
-   "par": 62,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "idaho",
-   "name": "Idaho",
-   "tier": 2,
-   "aspect": 0.629,
-   "cells": 2424,
-   "oval": 40,
-   "box": 61,
-   "ovalArea": 50,
-   "ovalOutline": 29,
-   "par": 61,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "louisiana",
-   "name": "Louisiana",
-   "tier": 2,
-   "aspect": 1.067,
-   "cells": 2435,
-   "oval": 47,
-   "box": 46,
-   "ovalArea": 61,
-   "ovalOutline": 33,
-   "par": 47,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "lake-victoria",
-   "name": "Lake Victoria",
-   "tier": 2,
-   "aspect": 0.911,
-   "cells": 2234,
-   "oval": 51,
-   "box": 39,
-   "ovalArea": 62,
-   "ovalOutline": 40,
-   "par": 51,
-   "parKind": "oval",
-   "perfectTrace": 97
-  },
-  {
-   "id": "norway",
-   "name": "Norway",
-   "tier": 3,
-   "aspect": 0.866,
-   "cells": 871,
-   "oval": 15,
-   "box": 23,
-   "ovalArea": 18,
-   "ovalOutline": 12,
-   "par": 23,
-   "parKind": "box",
-   "perfectTrace": 96
-  },
-  {
-   "id": "greece",
-   "name": "Greece",
-   "tier": 3,
-   "aspect": 0.751,
-   "cells": 1334,
-   "oval": 32,
-   "box": 28,
-   "ovalArea": 34,
-   "ovalOutline": 30,
-   "par": 32,
-   "parKind": "oval",
-   "perfectTrace": 98
-  },
-  {
-   "id": "germany",
-   "name": "Germany",
-   "tier": 3,
-   "aspect": 0.754,
-   "cells": 2846,
-   "oval": 75,
-   "box": 52,
-   "ovalArea": 83,
-   "ovalOutline": 66,
-   "par": 75,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "indonesia",
-   "name": "Indonesia",
-   "tier": 3,
-   "aspect": 3.104,
-   "cells": 1064,
-   "oval": 21,
-   "box": 22,
-   "ovalArea": 27,
-   "ovalOutline": 15,
-   "par": 22,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "philippines",
-   "name": "Philippines",
-   "tier": 3,
-   "aspect": 0.693,
-   "cells": 922,
-   "oval": 19,
-   "box": 21,
-   "ovalArea": 23,
-   "ovalOutline": 14,
-   "par": 21,
-   "parKind": "box",
-   "perfectTrace": 99
-  },
-  {
-   "id": "ukraine",
-   "name": "Ukraine",
-   "tier": 3,
-   "aspect": 1.653,
-   "cells": 2420,
-   "oval": 55,
-   "box": 41,
-   "ovalArea": 71,
-   "ovalOutline": 39,
-   "par": 55,
-   "parKind": "oval",
-   "perfectTrace": 98
-  },
-  {
-   "id": "poland",
-   "name": "Poland",
-   "tier": 3,
-   "aspect": 1.053,
-   "cells": 3047,
-   "oval": 63,
-   "box": 53,
-   "ovalArea": 81,
-   "ovalOutline": 45,
-   "par": 63,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "croatia",
-   "name": "Croatia",
-   "tier": 3,
-   "aspect": 1.154,
-   "cells": 1307,
-   "oval": 31,
-   "box": 23,
-   "ovalArea": 39,
-   "ovalOutline": 23,
-   "par": 31,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "massachusetts",
-   "name": "Massachusetts",
-   "tier": 3,
-   "aspect": 1.899,
-   "cells": 2042,
-   "oval": 46,
-   "box": 38,
-   "ovalArea": 55,
-   "ovalOutline": 38,
-   "par": 46,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "maryland",
-   "name": "Maryland",
-   "tier": 3,
-   "aspect": 1.954,
-   "cells": 1565,
-   "oval": 33,
-   "box": 37,
-   "ovalArea": 34,
-   "ovalOutline": 32,
-   "par": 37,
-   "parKind": "box",
-   "perfectTrace": 99
-  },
-  {
-   "id": "peru",
-   "name": "Peru",
-   "tier": 3,
-   "aspect": 0.682,
-   "cells": 2042,
-   "oval": 40,
-   "box": 36,
-   "ovalArea": 54,
-   "ovalOutline": 26,
-   "par": 40,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "mongolia",
-   "name": "Mongolia",
-   "tier": 3,
-   "aspect": 2.091,
-   "cells": 2364,
-   "oval": 48,
-   "box": 37,
-   "ovalArea": 70,
-   "ovalOutline": 26,
-   "par": 48,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "lake-superior",
-   "name": "Lake Superior",
-   "tier": 3,
-   "aspect": 2.043,
-   "cells": 2211,
-   "oval": 43,
-   "box": 37,
-   "ovalArea": 59,
-   "ovalOutline": 27,
-   "par": 43,
-   "parKind": "oval",
-   "perfectTrace": 96
-  },
-  {
-   "id": "canada",
-   "name": "Canada",
-   "tier": 3,
-   "aspect": 1.495,
-   "cells": 2156,
-   "oval": 41,
-   "box": 36,
-   "ovalArea": 59,
-   "ovalOutline": 23,
-   "par": 41,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "greenland",
-   "name": "Greenland",
-   "tier": 1,
-   "aspect": 0.68,
-   "cells": 2034,
-   "oval": 43,
-   "box": 35,
-   "ovalArea": 56,
-   "ovalOutline": 30,
-   "par": 43,
-   "parKind": "oval",
-   "perfectTrace": 95
-  },
-  {
-   "id": "michigan",
-   "name": "Michigan",
-   "tier": 1,
-   "aspect": 0.888,
-   "cells": 2260,
-   "oval": 40,
-   "box": 45,
-   "ovalArea": 57,
-   "ovalOutline": 23,
-   "par": 45,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "taiwan",
-   "name": "Taiwan",
-   "tier": 1,
-   "aspect": 0.507,
-   "cells": 2196,
-   "oval": 42,
-   "box": 38,
-   "ovalArea": 60,
-   "ovalOutline": 25,
-   "par": 42,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "jamaica",
-   "name": "Jamaica",
-   "tier": 1,
-   "aspect": 2.506,
-   "cells": 2345,
-   "oval": 41,
-   "box": 40,
-   "ovalArea": 64,
-   "ovalOutline": 19,
-   "par": 41,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "south-korea",
-   "name": "South Korea",
-   "tier": 1,
-   "aspect": 0.637,
-   "cells": 2775,
-   "oval": 60,
-   "box": 45,
-   "ovalArea": 78,
-   "ovalOutline": 42,
-   "par": 60,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "cyprus",
-   "name": "Cyprus",
-   "tier": 1,
-   "aspect": 2.34,
-   "cells": 2288,
-   "oval": 49,
-   "box": 42,
-   "ovalArea": 63,
-   "ovalOutline": 34,
-   "par": 49,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "lake-michigan",
-   "name": "Lake Michigan",
-   "tier": 1,
-   "aspect": 0.526,
-   "cells": 1967,
-   "oval": 40,
-   "box": 37,
-   "ovalArea": 50,
-   "ovalOutline": 30,
-   "par": 40,
-   "parKind": "oval",
-   "perfectTrace": 98
-  },
-  {
-   "id": "new-york",
-   "name": "New York",
-   "tier": 1,
-   "aspect": 1.119,
-   "cells": 2297,
-   "oval": 42,
-   "box": 48,
-   "ovalArea": 57,
-   "ovalOutline": 27,
-   "par": 48,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "saudi-arabia",
-   "name": "Saudi Arabia",
-   "tier": 1,
-   "aspect": 1.218,
-   "cells": 2241,
-   "oval": 41,
-   "box": 37,
-   "ovalArea": 62,
-   "ovalOutline": 21,
-   "par": 41,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "pakistan",
-   "name": "Pakistan",
-   "tier": 2,
-   "aspect": 1.057,
-   "cells": 1708,
-   "oval": 35,
-   "box": 32,
-   "ovalArea": 44,
-   "ovalOutline": 26,
-   "par": 35,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "afghanistan",
-   "name": "Afghanistan",
-   "tier": 2,
-   "aspect": 1.32,
-   "cells": 2111,
-   "oval": 43,
-   "box": 40,
-   "ovalArea": 55,
-   "ovalOutline": 31,
-   "par": 43,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "nigeria",
-   "name": "Nigeria",
-   "tier": 2,
-   "aspect": 1.227,
-   "cells": 2803,
-   "oval": 55,
-   "box": 50,
-   "ovalArea": 73,
-   "ovalOutline": 38,
-   "par": 55,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "kenya",
-   "name": "Kenya",
-   "tier": 2,
-   "aspect": 0.784,
-   "cells": 2552,
-   "oval": 48,
-   "box": 41,
-   "ovalArea": 69,
-   "ovalOutline": 27,
-   "par": 48,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "ethiopia",
-   "name": "Ethiopia",
-   "tier": 2,
-   "aspect": 1.3,
-   "cells": 2348,
-   "oval": 55,
-   "box": 38,
-   "ovalArea": 70,
-   "ovalOutline": 40,
-   "par": 55,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "tanzania",
-   "name": "Tanzania",
-   "tier": 2,
-   "aspect": 1.033,
-   "cells": 2752,
-   "oval": 52,
-   "box": 50,
-   "ovalArea": 73,
-   "ovalOutline": 32,
-   "par": 52,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "colombia",
-   "name": "Colombia",
-   "tier": 2,
-   "aspect": 0.727,
-   "cells": 2039,
-   "oval": 40,
-   "box": 33,
-   "ovalArea": 60,
-   "ovalOutline": 20,
-   "par": 40,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "venezuela",
-   "name": "Venezuela",
-   "tier": 2,
-   "aspect": 1.169,
-   "cells": 2134,
-   "oval": 46,
-   "box": 35,
-   "ovalArea": 60,
-   "ovalOutline": 32,
-   "par": 46,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "bolivia",
-   "name": "Bolivia",
-   "tier": 2,
-   "aspect": 0.883,
-   "cells": 2497,
-   "oval": 52,
-   "box": 44,
-   "ovalArea": 67,
-   "ovalOutline": 38,
-   "par": 52,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "ecuador",
-   "name": "Ecuador",
-   "tier": 2,
-   "aspect": 0.886,
-   "cells": 2363,
-   "oval": 57,
-   "box": 39,
-   "ovalArea": 68,
-   "ovalOutline": 45,
-   "par": 57,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "panama",
-   "name": "Panama",
-   "tier": 2,
-   "aspect": 2.425,
-   "cells": 2007,
-   "oval": 51,
-   "box": 44,
-   "ovalArea": 52,
-   "ovalOutline": 49,
-   "par": 51,
-   "parKind": "oval",
-   "perfectTrace": 98
-  },
-  {
-   "id": "cambodia",
-   "name": "Cambodia",
-   "tier": 2,
-   "aspect": 1.201,
-   "cells": 2868,
-   "oval": 59,
-   "box": 50,
-   "ovalArea": 77,
-   "ovalOutline": 40,
-   "par": 59,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "malaysia",
-   "name": "Malaysia",
-   "tier": 2,
-   "aspect": 3.118,
-   "cells": 1117,
-   "oval": 33,
-   "box": 26,
-   "ovalArea": 28,
-   "ovalOutline": 37,
-   "par": 33,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "myanmar",
-   "name": "Myanmar",
-   "tier": 2,
-   "aspect": 0.452,
-   "cells": 1592,
-   "oval": 34,
-   "box": 26,
-   "ovalArea": 47,
-   "ovalOutline": 21,
-   "par": 34,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "nepal",
-   "name": "Nepal",
-   "tier": 2,
-   "aspect": 1.774,
-   "cells": 1825,
-   "oval": 30,
-   "box": 37,
-   "ovalArea": 43,
-   "ovalOutline": 17,
-   "par": 37,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "austria",
-   "name": "Austria",
-   "tier": 2,
-   "aspect": 1.977,
-   "cells": 2240,
-   "oval": 50,
-   "box": 40,
-   "ovalArea": 61,
-   "ovalOutline": 39,
-   "par": 50,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "switzerland",
-   "name": "Switzerland",
-   "tier": 2,
-   "aspect": 1.578,
-   "cells": 2456,
-   "oval": 55,
-   "box": 41,
-   "ovalArea": 72,
-   "ovalOutline": 39,
-   "par": 55,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "belgium",
-   "name": "Belgium",
-   "tier": 2,
-   "aspect": 1.23,
-   "cells": 2248,
-   "oval": 47,
-   "box": 38,
-   "ovalArea": 62,
-   "ovalOutline": 31,
-   "par": 47,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "denmark",
-   "name": "Denmark",
-   "tier": 2,
-   "aspect": 0.841,
-   "cells": 1834,
-   "oval": 44,
-   "box": 38,
-   "ovalArea": 49,
-   "ovalOutline": 40,
-   "par": 44,
-   "parKind": "oval",
-   "perfectTrace": 98
-  },
-  {
-   "id": "czechia",
-   "name": "Czechia",
-   "tier": 2,
-   "aspect": 1.771,
-   "cells": 2570,
-   "oval": 59,
-   "box": 43,
-   "ovalArea": 76,
-   "ovalOutline": 42,
-   "par": 59,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "hungary",
-   "name": "Hungary",
-   "tier": 2,
-   "aspect": 1.647,
-   "cells": 2501,
-   "oval": 48,
-   "box": 40,
-   "ovalArea": 68,
-   "ovalOutline": 28,
-   "par": 48,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "romania",
-   "name": "Romania",
-   "tier": 2,
-   "aspect": 1.435,
-   "cells": 2723,
-   "oval": 60,
-   "box": 46,
-   "ovalArea": 78,
-   "ovalOutline": 41,
-   "par": 60,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "bulgaria",
-   "name": "Bulgaria",
-   "tier": 2,
-   "aspect": 1.53,
-   "cells": 2869,
-   "oval": 56,
-   "box": 52,
-   "ovalArea": 74,
-   "ovalOutline": 38,
-   "par": 56,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "virginia",
-   "name": "Virginia",
-   "tier": 2,
-   "aspect": 2.135,
-   "cells": 2021,
-   "oval": 39,
-   "box": 42,
-   "ovalArea": 49,
-   "ovalOutline": 30,
-   "par": 42,
-   "parKind": "box",
-   "perfectTrace": 96
-  },
-  {
-   "id": "north-carolina",
-   "name": "North Carolina",
-   "tier": 2,
-   "aspect": 2.553,
-   "cells": 2377,
-   "oval": 48,
-   "box": 49,
-   "ovalArea": 63,
-   "ovalOutline": 34,
-   "par": 49,
-   "parKind": "box",
-   "perfectTrace": 98
-  },
-  {
-   "id": "minnesota",
-   "name": "Minnesota",
-   "tier": 2,
-   "aspect": 0.909,
-   "cells": 2476,
-   "oval": 49,
-   "box": 47,
-   "ovalArea": 63,
-   "ovalOutline": 36,
-   "par": 49,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "wisconsin",
-   "name": "Wisconsin",
-   "tier": 2,
-   "aspect": 0.98,
-   "cells": 2577,
-   "oval": 60,
-   "box": 48,
-   "ovalArea": 72,
-   "ovalOutline": 47,
-   "par": 60,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "washington",
-   "name": "Washington",
-   "tier": 2,
-   "aspect": 1.555,
-   "cells": 3312,
-   "oval": 69,
-   "box": 70,
-   "ovalArea": 83,
-   "ovalOutline": 55,
-   "par": 70,
-   "parKind": "box",
-   "perfectTrace": 95
-  },
-  {
-   "id": "oregon",
-   "name": "Oregon",
-   "tier": 2,
-   "aspect": 1.374,
-   "cells": 3492,
-   "oval": 58,
-   "box": 66,
-   "ovalArea": 79,
-   "ovalOutline": 37,
-   "par": 66,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "maine",
-   "name": "Maine",
-   "tier": 2,
-   "aspect": 0.655,
-   "cells": 2306,
-   "oval": 46,
-   "box": 42,
-   "ovalArea": 64,
-   "ovalOutline": 28,
-   "par": 46,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "great-salt-lake",
-   "name": "Great Salt Lake",
-   "tier": 2,
-   "aspect": 0.827,
-   "cells": 1869,
-   "oval": 35,
-   "box": 33,
-   "ovalArea": 49,
-   "ovalOutline": 22,
-   "par": 35,
-   "parKind": "oval",
-   "perfectTrace": 98
-  },
-  {
-   "id": "kazakhstan",
-   "name": "Kazakhstan",
-   "tier": 3,
-   "aspect": 1.838,
-   "cells": 2426,
-   "oval": 56,
-   "box": 39,
-   "ovalArea": 73,
-   "ovalOutline": 40,
-   "par": 56,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "namibia",
-   "name": "Namibia",
-   "tier": 3,
-   "aspect": 1.048,
-   "cells": 1948,
-   "oval": 39,
-   "box": 38,
-   "ovalArea": 51,
-   "ovalOutline": 27,
-   "par": 39,
-   "parKind": "oval",
-   "perfectTrace": 99
-  },
-  {
-   "id": "angola",
-   "name": "Angola",
-   "tier": 3,
-   "aspect": 0.988,
-   "cells": 2948,
-   "oval": 55,
-   "box": 53,
-   "ovalArea": 74,
-   "ovalOutline": 36,
-   "par": 55,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "zambia",
-   "name": "Zambia",
-   "tier": 3,
-   "aspect": 1.154,
-   "cells": 2387,
-   "oval": 44,
-   "box": 46,
-   "ovalArea": 61,
-   "ovalOutline": 26,
-   "par": 46,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "dr-congo",
-   "name": "DR Congo",
-   "tier": 3,
-   "aspect": 1.014,
-   "cells": 2319,
-   "oval": 45,
-   "box": 41,
-   "ovalArea": 62,
-   "ovalOutline": 27,
-   "par": 45,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "uruguay",
-   "name": "Uruguay",
-   "tier": 3,
-   "aspect": 0.924,
-   "cells": 2853,
-   "oval": 62,
-   "box": 50,
-   "ovalArea": 77,
-   "ovalOutline": 47,
-   "par": 62,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "paraguay",
-   "name": "Paraguay",
-   "tier": 3,
-   "aspect": 0.935,
-   "cells": 2214,
-   "oval": 42,
-   "box": 45,
-   "ovalArea": 56,
-   "ovalOutline": 27,
-   "par": 45,
-   "parKind": "box",
-   "perfectTrace": 100
-  },
-  {
-   "id": "guatemala",
-   "name": "Guatemala",
-   "tier": 3,
-   "aspect": 0.946,
-   "cells": 2407,
-   "oval": 52,
-   "box": 45,
-   "ovalArea": 68,
-   "ovalOutline": 36,
-   "par": 52,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "nicaragua",
-   "name": "Nicaragua",
-   "tier": 3,
-   "aspect": 1.03,
-   "cells": 2415,
-   "oval": 42,
-   "box": 39,
-   "ovalArea": 64,
-   "ovalOutline": 20,
-   "par": 42,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "honduras",
-   "name": "Honduras",
-   "tier": 3,
-   "aspect": 1.97,
-   "cells": 2201,
-   "oval": 56,
-   "box": 39,
-   "ovalArea": 64,
-   "ovalOutline": 48,
-   "par": 56,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "latvia",
-   "name": "Latvia",
-   "tier": 3,
-   "aspect": 1.64,
-   "cells": 2402,
-   "oval": 51,
-   "box": 43,
-   "ovalArea": 65,
-   "ovalOutline": 37,
-   "par": 51,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "lithuania",
-   "name": "Lithuania",
-   "tier": 3,
-   "aspect": 1.294,
-   "cells": 2727,
-   "oval": 61,
-   "box": 52,
-   "ovalArea": 74,
-   "ovalOutline": 47,
-   "par": 61,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "estonia",
-   "name": "Estonia",
-   "tier": 3,
-   "aspect": 1.16,
-   "cells": 2788,
-   "oval": 60,
-   "box": 48,
-   "ovalArea": 76,
-   "ovalOutline": 45,
-   "par": 60,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "belarus",
-   "name": "Belarus",
-   "tier": 3,
-   "aspect": 1.161,
-   "cells": 2621,
-   "oval": 57,
-   "box": 44,
-   "ovalArea": 75,
-   "ovalOutline": 40,
-   "par": 57,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "slovakia",
-   "name": "Slovakia",
-   "tier": 3,
-   "aspect": 2.042,
-   "cells": 2465,
-   "oval": 51,
-   "box": 44,
-   "ovalArea": 67,
-   "ovalOutline": 35,
-   "par": 51,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "georgia",
-   "name": "Georgia",
-   "tier": 3,
-   "aspect": 1.985,
-   "cells": 1988,
-   "oval": 37,
-   "box": 34,
-   "ovalArea": 52,
-   "ovalOutline": 22,
-   "par": 37,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "kentucky",
-   "name": "Kentucky",
-   "tier": 3,
-   "aspect": 2.258,
-   "cells": 2334,
-   "oval": 51,
-   "box": 41,
-   "ovalArea": 63,
-   "ovalOutline": 40,
-   "par": 51,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "new-jersey",
-   "name": "New Jersey",
-   "tier": 3,
-   "aspect": 0.51,
-   "cells": 2321,
-   "oval": 49,
-   "box": 39,
-   "ovalArea": 66,
-   "ovalOutline": 33,
-   "par": 49,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "lake-ladoga",
-   "name": "Lake Ladoga",
-   "tier": 3,
-   "aspect": 0.813,
-   "cells": 2214,
-   "oval": 53,
-   "box": 37,
-   "ovalArea": 66,
-   "ovalOutline": 41,
-   "par": 53,
-   "parKind": "oval",
-   "perfectTrace": 100
-  },
-  {
-   "id": "lake-titicaca",
-   "name": "Lake Titicaca",
-   "tier": 3,
-   "aspect": 1.041,
-   "cells": 1582,
-   "oval": 34,
-   "box": 28,
-   "ovalArea": 42,
-   "ovalOutline": 25,
-   "par": 34,
-   "parKind": "oval",
-   "perfectTrace": 100
-  }
- ],
- "schedule_first_28_days": [
-  {
-   "day": 1,
-   "tier": 1,
-   "shape": "florida"
-  },
-  {
-   "day": 2,
-   "tier": 2,
-   "shape": "ireland"
-  },
-  {
-   "day": 3,
-   "tier": 2,
-   "shape": "oklahoma"
-  },
-  {
-   "day": 4,
-   "tier": 2,
-   "shape": "france"
-  },
-  {
-   "day": 5,
-   "tier": 3,
-   "shape": "massachusetts"
-  },
-  {
-   "day": 6,
-   "tier": 3,
-   "shape": "canada"
-  },
-  {
-   "day": 7,
-   "tier": 1,
-   "shape": "italy"
-  },
-  {
-   "day": 8,
-   "tier": 1,
-   "shape": "brazil"
-  },
-  {
-   "day": 9,
-   "tier": 2,
-   "shape": "louisiana"
-  },
-  {
-   "day": 10,
-   "tier": 2,
-   "shape": "mexico"
-  },
-  {
-   "day": 11,
-   "tier": 2,
-   "shape": "turkey"
-  },
-  {
-   "day": 12,
-   "tier": 3,
-   "shape": "lake-superior"
-  },
-  {
-   "day": 13,
-   "tier": 3,
-   "shape": "greece"
-  },
-  {
-   "day": 14,
-   "tier": 1,
-   "shape": "california"
-  },
-  {
-   "day": 15,
-   "tier": 1,
-   "shape": "madagascar"
-  },
-  {
-   "day": 16,
-   "tier": 2,
-   "shape": "argentina"
-  },
-  {
-   "day": 17,
-   "tier": 2,
-   "shape": "somalia"
-  },
-  {
-   "day": 18,
-   "tier": 2,
-   "shape": "south-africa"
-  },
-  {
-   "day": 19,
-   "tier": 3,
-   "shape": "norway"
-  },
-  {
-   "day": 20,
-   "tier": 3,
-   "shape": "maryland"
-  },
-  {
-   "day": 21,
-   "tier": 1,
-   "shape": "iceland"
-  },
-  {
-   "day": 22,
-   "tier": 1,
-   "shape": "texas"
-  },
-  {
-   "day": 23,
-   "tier": 2,
-   "shape": "idaho"
-  },
-  {
-   "day": 24,
-   "tier": 2,
-   "shape": "chile"
-  },
-  {
-   "day": 25,
-   "tier": 2,
-   "shape": "thailand"
-  },
-  {
-   "day": 26,
-   "tier": 3,
-   "shape": "poland"
-  },
-  {
-   "day": 27,
-   "tier": 3,
-   "shape": "indonesia"
-  },
-  {
-   "day": 28,
-   "tier": 1,
-   "shape": "sri-lanka"
-  }
- ],
- "checks": [
-  {
-   "name": "perfect trace of italy scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of australia scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of india scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of iceland scores >= 90",
-   "ok": true,
-   "detail": "97"
-  },
-  {
-   "name": "perfect trace of madagascar scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of sri-lanka scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of texas scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of florida scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of california scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of brazil scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of egypt scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of nevada scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of chile scores >= 90",
-   "ok": true,
-   "detail": "97"
-  },
-  {
-   "name": "perfect trace of japan scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of uk scores >= 90",
-   "ok": true,
-   "detail": "97"
-  },
-  {
-   "name": "perfect trace of ireland scores >= 90",
-   "ok": true,
-   "detail": "97"
-  },
-  {
-   "name": "perfect trace of france scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of spain scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of mexico scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of finland scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of sweden scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of new-zealand scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of cuba scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of vietnam scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of turkey scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of china scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of argentina scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of south-africa scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of thailand scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of portugal scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of somalia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of oklahoma scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of idaho scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of louisiana scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of lake-victoria scores >= 90",
-   "ok": true,
-   "detail": "97"
-  },
-  {
-   "name": "perfect trace of norway scores >= 90",
-   "ok": true,
-   "detail": "96"
-  },
-  {
-   "name": "perfect trace of greece scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of germany scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of indonesia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of philippines scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of ukraine scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of poland scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of croatia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of massachusetts scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of maryland scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of peru scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of mongolia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of lake-superior scores >= 90",
-   "ok": true,
-   "detail": "96"
-  },
-  {
-   "name": "perfect trace of canada scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of greenland scores >= 90",
-   "ok": true,
-   "detail": "95"
-  },
-  {
-   "name": "perfect trace of michigan scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of taiwan scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of jamaica scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of south-korea scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of cyprus scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of lake-michigan scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of new-york scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of saudi-arabia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of pakistan scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of afghanistan scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of nigeria scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of kenya scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of ethiopia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of tanzania scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of colombia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of venezuela scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of bolivia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of ecuador scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of panama scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of cambodia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of malaysia scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of myanmar scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of nepal scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of austria scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of switzerland scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of belgium scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of denmark scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of czechia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of hungary scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of romania scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of bulgaria scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of virginia scores >= 90",
-   "ok": true,
-   "detail": "96"
-  },
-  {
-   "name": "perfect trace of north-carolina scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of minnesota scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of wisconsin scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of washington scores >= 90",
-   "ok": true,
-   "detail": "95"
-  },
-  {
-   "name": "perfect trace of oregon scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of maine scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of great-salt-lake scores >= 90",
-   "ok": true,
-   "detail": "98"
-  },
-  {
-   "name": "perfect trace of kazakhstan scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of namibia scores >= 90",
-   "ok": true,
-   "detail": "99"
-  },
-  {
-   "name": "perfect trace of angola scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of zambia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of dr-congo scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of uruguay scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of paraguay scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of guatemala scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of nicaragua scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of honduras scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of latvia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of lithuania scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of estonia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of belarus scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of slovakia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of georgia scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of kentucky scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of new-jersey scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of lake-ladoga scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "perfect trace of lake-titicaca scores >= 90",
-   "ok": true,
-   "detail": "100"
-  },
-  {
-   "name": "stroke encoding round trip within 1/255",
-   "ok": true
-  },
-  {
-   "name": "closed loop survives encoding",
-   "ok": true
-  },
-  {
-   "name": "dots and tiny drawings are rejected",
-   "ok": true
-  },
-  {
-   "name": "double submit keeps the first play",
-   "ok": true
-  },
-  {
-   "name": "square scores the box baseline",
-   "ok": true
-  },
-  {
-   "name": "future day rejected",
-   "ok": true
-  },
-  {
-   "name": "logged-out submit rejected",
-   "ok": true
-  },
-  {
-   "name": "empty drawing rejected",
-   "ok": true
-  },
-  {
-   "name": "garbage input rejected",
-   "ok": true
-  },
-  {
-   "name": "hive counts both players",
-   "ok": true
-  },
-  {
-   "name": "a drawing at or below par is scored but kept out of the hive",
-   "ok": true
-  },
-  {
-   "name": "a drawing above par goes into the hive",
-   "ok": true
-  },
-  {
-   "name": "recap counts only hive drawings and says how many stayed out",
-   "ok": true
-  },
-  {
-   "name": "a score within 5 points of par is \"on par\" and stays out of the hive; 6 over goes in",
-   "ok": true
-  },
-  {
-   "name": "first touch starts the clock on the server; a second start resumes it",
-   "ok": true
-  },
-  {
-   "name": "the time kept is the server clock, not what the client sends",
-   "ok": true
-  },
-  {
-   "name": "a drawing sent long after the first touch is refused",
-   "ok": true
-  },
-  {
-   "name": "after a try runs out, the next touch starts a fresh 30 s",
-   "ok": true
-  },
-  {
-   "name": "outline hidden before you play",
-   "ok": true
-  },
-  {
-   "name": "streak starts at 1 on today",
-   "ok": true
-  },
-  {
-   "name": "streak grows on the next day",
-   "ok": true
-  },
-  {
-   "name": "re-score restores the current score once",
-   "ok": true
-  },
-  {
-   "name": "schedule tier matches shape tier",
-   "ok": true
-  },
-  {
-   "name": "tomorrow has a ballot of 3 places of its tier",
-   "ok": true
-  },
-  {
-   "name": "with no votes the first place is the fixed schedule",
-   "ok": true
-  },
-  {
-   "name": "vote needs a play today first",
-   "ok": true
-  },
-  {
-   "name": "vote for a place off the ballot is refused",
-   "ok": true
-  },
-  {
-   "name": "logged-out vote is refused",
-   "ok": true
-  },
-  {
-   "name": "one vote per player: a second vote keeps the first",
-   "ok": true
-  },
-  {
-   "name": "the most-voted place is the next day",
-   "ok": true
-  },
-  {
-   "name": "the recap says the players picked the place",
-   "ok": true,
-   "detail": "Today's place, Somalia, was picked by the players: 1 of 1 vote. Draw it in the post above (30 seconds, one try), then vote for tomorrow's place."
-  },
-  {
-   "name": "a locked day does not change",
-   "ok": true
-  },
-  {
-   "name": "a voted place is not on the next same-tier ballot",
-   "ok": true
-  },
-  {
-   "name": "days before voting keep the fixed schedule",
-   "ok": true
-  },
-  {
-   "name": "no votes: 40 days follow the fixed schedule",
-   "ok": true
-  },
-  {
-   "name": "a tiny closed circle in a corner is accepted",
-   "ok": true
-  },
-  {
-   "name": "a closed figure eight is accepted",
-   "ok": true
-  },
-  {
-   "name": "a bare diagonal line is not accepted as an outline",
-   "ok": true
-  },
-  {
-   "name": "a near-flat line is refused",
-   "ok": true
-  },
-  {
-   "name": "a plain oval drawn on the pad (90 points, any size) scores exactly par on every oval-par shape",
-   "ok": true
-  },
-  {
-   "name": "an oval drawn smaller scores the same oval score within 1 point",
-   "ok": true
-  },
-  {
-   "name": "half an outline is not stretched into a whole one: the left half of a perfect trace scores at least 15 points less (median over shapes)",
-   "ok": true,
-   "detail": "median drop 64"
-  },
-  {
-   "name": "a request body of null or a number is refused with a message, not a crash",
-   "ok": true
-  },
-  {
-   "name": "a scribble, a zigzag or a page of parallel lines reaches the hive (beats par by more than 5) on at most 5% of the shapes",
-   "ok": true,
-   "detail": "reaches the hive on 3 of 109: japan +7, indonesia +11, philippines +7"
-  },
-  {
-   "name": "a scribble, a zigzag or a page of parallel lines does not beat par on at least 90% of the shapes (archipelagos and thin countries are the exceptions)",
-   "ok": true,
-   "detail": "beats par on 9 of 109: chile +1, japan +7, sweden +1, new-zealand +5, cuba +1, norway +1, greece +4, indonesia +11, philippines +7"
-  }
- ],
- "all_checks_pass": true
+  "measured_at": "2026-12-07T08:28:46.258Z",
+  "commit": "wip",
+  "method": "Drawing fitted to the frame (long side fills it, short side stretched at most 1.3x as much), target stretched to the frame; the region the drawn lines enclose is filled solid; both rasterised on a 64x64 grid and scored 0-100 as the mean of area overlap (intersection over union) and outline match (F0.5 of precision = share of every drawn line within 2 cells of the real edge, and recall = share of the real edge within 2 cells of the drawing's edge). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.",
+  "grid": 64,
+  "cells": 4096,
+  "shapes": 109,
+  "time_limit_s": 30,
+  "film_drawing": {
+    "shape": "italy",
+    "file": "tools/film-drawing.json",
+    "note": "the drawing played in the demo film: a crude Italy authored by hand from memory, not traced from the real outline",
+    "area": 60,
+    "outline": 53,
+    "score": 56
+  },
+  "par_median": 47,
+  "par_min": 17,
+  "par_max": 75,
+  "by_tier": [
+    {
+      "tier": 1,
+      "shapes": 21,
+      "meanPar": 47
+    },
+    {
+      "tier": 2,
+      "shapes": 54,
+      "meanPar": 46
+    },
+    {
+      "tier": 3,
+      "shapes": 34,
+      "meanPar": 46
+    }
+  ],
+  "per_shape": [
+    {
+      "id": "italy",
+      "name": "Italy",
+      "tier": 1,
+      "aspect": 0.827,
+      "cells": 1307,
+      "oval": 32,
+      "box": 26,
+      "ovalArea": 36,
+      "ovalOutline": 28,
+      "par": 32,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "australia",
+      "name": "Australia",
+      "tier": 1,
+      "aspect": 1.283,
+      "cells": 2624,
+      "oval": 54,
+      "box": 47,
+      "ovalArea": 72,
+      "ovalOutline": 36,
+      "par": 54,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "india",
+      "name": "India",
+      "tier": 1,
+      "aspect": 0.98,
+      "cells": 1595,
+      "oval": 35,
+      "box": 28,
+      "ovalArea": 46,
+      "ovalOutline": 25,
+      "par": 35,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "iceland",
+      "name": "Iceland",
+      "tier": 1,
+      "aspect": 1.48,
+      "cells": 2551,
+      "oval": 56,
+      "box": 43,
+      "ovalArea": 71,
+      "ovalOutline": 41,
+      "par": 56,
+      "parKind": "oval",
+      "perfectTrace": 97
+    },
+    {
+      "id": "madagascar",
+      "name": "Madagascar",
+      "tier": 1,
+      "aspect": 0.505,
+      "cells": 2270,
+      "oval": 36,
+      "box": 40,
+      "ovalArea": 57,
+      "ovalOutline": 15,
+      "par": 40,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "sri-lanka",
+      "name": "Sri Lanka",
+      "tier": 1,
+      "aspect": 0.556,
+      "cells": 2754,
+      "oval": 63,
+      "box": 50,
+      "ovalArea": 75,
+      "ovalOutline": 51,
+      "par": 63,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "texas",
+      "name": "Texas",
+      "tier": 1,
+      "aspect": 1.054,
+      "cells": 2036,
+      "oval": 46,
+      "box": 38,
+      "ovalArea": 60,
+      "ovalOutline": 32,
+      "par": 46,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "florida",
+      "name": "Florida",
+      "tier": 1,
+      "aspect": 1.131,
+      "cells": 1391,
+      "oval": 26,
+      "box": 32,
+      "ovalArea": 31,
+      "ovalOutline": 21,
+      "par": 32,
+      "parKind": "box",
+      "perfectTrace": 99
+    },
+    {
+      "id": "california",
+      "name": "California",
+      "tier": 1,
+      "aspect": 0.862,
+      "cells": 1868,
+      "oval": 29,
+      "box": 39,
+      "ovalArea": 43,
+      "ovalOutline": 14,
+      "par": 39,
+      "parKind": "box",
+      "perfectTrace": 99
+    },
+    {
+      "id": "brazil",
+      "name": "Brazil",
+      "tier": 1,
+      "aspect": 0.987,
+      "cells": 2038,
+      "oval": 45,
+      "box": 33,
+      "ovalArea": 59,
+      "ovalOutline": 30,
+      "par": 45,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "egypt",
+      "name": "Egypt",
+      "tier": 1,
+      "aspect": 1.127,
+      "cells": 3295,
+      "oval": 61,
+      "box": 72,
+      "ovalArea": 75,
+      "ovalOutline": 47,
+      "par": 72,
+      "parKind": "box",
+      "perfectTrace": 98
+    },
+    {
+      "id": "nevada",
+      "name": "Nevada",
+      "tier": 1,
+      "aspect": 0.657,
+      "cells": 2994,
+      "oval": 50,
+      "box": 68,
+      "ovalArea": 66,
+      "ovalOutline": 35,
+      "par": 68,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "chile",
+      "name": "Chile",
+      "tier": 2,
+      "aspect": 0.194,
+      "cells": 1113,
+      "oval": 29,
+      "box": 27,
+      "ovalArea": 28,
+      "ovalOutline": 29,
+      "par": 29,
+      "parKind": "oval",
+      "perfectTrace": 97
+    },
+    {
+      "id": "japan",
+      "name": "Japan",
+      "tier": 2,
+      "aspect": 0.9,
+      "cells": 837,
+      "oval": 16,
+      "box": 17,
+      "ovalArea": 20,
+      "ovalOutline": 13,
+      "par": 17,
+      "parKind": "box",
+      "perfectTrace": 98
+    },
+    {
+      "id": "uk",
+      "name": "Great Britain",
+      "tier": 2,
+      "aspect": 0.538,
+      "cells": 2010,
+      "oval": 40,
+      "box": 36,
+      "ovalArea": 51,
+      "ovalOutline": 29,
+      "par": 40,
+      "parKind": "oval",
+      "perfectTrace": 97
+    },
+    {
+      "id": "ireland",
+      "name": "Ireland",
+      "tier": 2,
+      "aspect": 0.672,
+      "cells": 2460,
+      "oval": 49,
+      "box": 45,
+      "ovalArea": 66,
+      "ovalOutline": 32,
+      "par": 49,
+      "parKind": "oval",
+      "perfectTrace": 97
+    },
+    {
+      "id": "france",
+      "name": "France",
+      "tier": 2,
+      "aspect": 1.012,
+      "cells": 2454,
+      "oval": 54,
+      "box": 41,
+      "ovalArea": 71,
+      "ovalOutline": 38,
+      "par": 54,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "spain",
+      "name": "Spain",
+      "tier": 2,
+      "aspect": 1.234,
+      "cells": 2365,
+      "oval": 47,
+      "box": 42,
+      "ovalArea": 62,
+      "ovalOutline": 31,
+      "par": 47,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "mexico",
+      "name": "Mexico",
+      "tier": 2,
+      "aspect": 1.527,
+      "cells": 1469,
+      "oval": 32,
+      "box": 25,
+      "ovalArea": 38,
+      "ovalOutline": 27,
+      "par": 32,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "finland",
+      "name": "Finland",
+      "tier": 2,
+      "aspect": 0.458,
+      "cells": 2446,
+      "oval": 50,
+      "box": 41,
+      "ovalArea": 66,
+      "ovalOutline": 34,
+      "par": 50,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "sweden",
+      "name": "Sweden",
+      "tier": 2,
+      "aspect": 0.434,
+      "cells": 1943,
+      "oval": 32,
+      "box": 36,
+      "ovalArea": 49,
+      "ovalOutline": 15,
+      "par": 36,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "new-zealand",
+      "name": "New Zealand",
+      "tier": 2,
+      "aspect": 0.711,
+      "cells": 952,
+      "oval": 19,
+      "box": 20,
+      "ovalArea": 24,
+      "ovalOutline": 13,
+      "par": 20,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "cuba",
+      "name": "Cuba",
+      "tier": 2,
+      "aspect": 2.997,
+      "cells": 1200,
+      "oval": 23,
+      "box": 26,
+      "ovalArea": 28,
+      "ovalOutline": 18,
+      "par": 26,
+      "parKind": "box",
+      "perfectTrace": 99
+    },
+    {
+      "id": "vietnam",
+      "name": "Vietnam",
+      "tier": 2,
+      "aspect": 0.475,
+      "cells": 1256,
+      "oval": 32,
+      "box": 28,
+      "ovalArea": 34,
+      "ovalOutline": 30,
+      "par": 32,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "turkey",
+      "name": "Turkey",
+      "tier": 2,
+      "aspect": 2.335,
+      "cells": 2946,
+      "oval": 71,
+      "box": 52,
+      "ovalArea": 83,
+      "ovalOutline": 60,
+      "par": 71,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "china",
+      "name": "China",
+      "tier": 2,
+      "aspect": 1.474,
+      "cells": 2088,
+      "oval": 38,
+      "box": 34,
+      "ovalArea": 58,
+      "ovalOutline": 18,
+      "par": 38,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "argentina",
+      "name": "Argentina",
+      "tier": 2,
+      "aspect": 0.532,
+      "cells": 2026,
+      "oval": 42,
+      "box": 36,
+      "ovalArea": 54,
+      "ovalOutline": 30,
+      "par": 42,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "south-africa",
+      "name": "South Africa",
+      "tier": 2,
+      "aspect": 1.138,
+      "cells": 2381,
+      "oval": 46,
+      "box": 40,
+      "ovalArea": 64,
+      "ovalOutline": 28,
+      "par": 46,
+      "parKind": "oval",
+      "perfectTrace": 98
+    },
+    {
+      "id": "thailand",
+      "name": "Thailand",
+      "tier": 2,
+      "aspect": 0.54,
+      "cells": 1636,
+      "oval": 36,
+      "box": 29,
+      "ovalArea": 44,
+      "ovalOutline": 29,
+      "par": 36,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "portugal",
+      "name": "Portugal",
+      "tier": 2,
+      "aspect": 0.49,
+      "cells": 2408,
+      "oval": 50,
+      "box": 45,
+      "ovalArea": 65,
+      "ovalOutline": 35,
+      "par": 50,
+      "parKind": "oval",
+      "perfectTrace": 98
+    },
+    {
+      "id": "somalia",
+      "name": "Somalia",
+      "tier": 2,
+      "aspect": 0.76,
+      "cells": 1214,
+      "oval": 19,
+      "box": 26,
+      "ovalArea": 28,
+      "ovalOutline": 10,
+      "par": 26,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "oklahoma",
+      "name": "Oklahoma",
+      "tier": 2,
+      "aspect": 2.077,
+      "cells": 2647,
+      "oval": 45,
+      "box": 62,
+      "ovalArea": 58,
+      "ovalOutline": 32,
+      "par": 62,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "idaho",
+      "name": "Idaho",
+      "tier": 2,
+      "aspect": 0.629,
+      "cells": 2424,
+      "oval": 40,
+      "box": 61,
+      "ovalArea": 50,
+      "ovalOutline": 29,
+      "par": 61,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "louisiana",
+      "name": "Louisiana",
+      "tier": 2,
+      "aspect": 1.067,
+      "cells": 2435,
+      "oval": 47,
+      "box": 46,
+      "ovalArea": 61,
+      "ovalOutline": 33,
+      "par": 47,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "lake-victoria",
+      "name": "Lake Victoria",
+      "tier": 2,
+      "aspect": 0.911,
+      "cells": 2234,
+      "oval": 51,
+      "box": 39,
+      "ovalArea": 62,
+      "ovalOutline": 40,
+      "par": 51,
+      "parKind": "oval",
+      "perfectTrace": 97
+    },
+    {
+      "id": "norway",
+      "name": "Norway",
+      "tier": 3,
+      "aspect": 0.866,
+      "cells": 871,
+      "oval": 15,
+      "box": 23,
+      "ovalArea": 18,
+      "ovalOutline": 12,
+      "par": 23,
+      "parKind": "box",
+      "perfectTrace": 96
+    },
+    {
+      "id": "greece",
+      "name": "Greece",
+      "tier": 3,
+      "aspect": 0.751,
+      "cells": 1334,
+      "oval": 32,
+      "box": 28,
+      "ovalArea": 34,
+      "ovalOutline": 30,
+      "par": 32,
+      "parKind": "oval",
+      "perfectTrace": 98
+    },
+    {
+      "id": "germany",
+      "name": "Germany",
+      "tier": 3,
+      "aspect": 0.754,
+      "cells": 2846,
+      "oval": 75,
+      "box": 52,
+      "ovalArea": 83,
+      "ovalOutline": 66,
+      "par": 75,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "indonesia",
+      "name": "Indonesia",
+      "tier": 3,
+      "aspect": 3.104,
+      "cells": 1064,
+      "oval": 21,
+      "box": 22,
+      "ovalArea": 27,
+      "ovalOutline": 15,
+      "par": 22,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "philippines",
+      "name": "Philippines",
+      "tier": 3,
+      "aspect": 0.693,
+      "cells": 922,
+      "oval": 19,
+      "box": 21,
+      "ovalArea": 23,
+      "ovalOutline": 14,
+      "par": 21,
+      "parKind": "box",
+      "perfectTrace": 99
+    },
+    {
+      "id": "ukraine",
+      "name": "Ukraine",
+      "tier": 3,
+      "aspect": 1.653,
+      "cells": 2420,
+      "oval": 55,
+      "box": 41,
+      "ovalArea": 71,
+      "ovalOutline": 39,
+      "par": 55,
+      "parKind": "oval",
+      "perfectTrace": 98
+    },
+    {
+      "id": "poland",
+      "name": "Poland",
+      "tier": 3,
+      "aspect": 1.053,
+      "cells": 3047,
+      "oval": 63,
+      "box": 53,
+      "ovalArea": 81,
+      "ovalOutline": 45,
+      "par": 63,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "croatia",
+      "name": "Croatia",
+      "tier": 3,
+      "aspect": 1.154,
+      "cells": 1307,
+      "oval": 31,
+      "box": 23,
+      "ovalArea": 39,
+      "ovalOutline": 23,
+      "par": 31,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "massachusetts",
+      "name": "Massachusetts",
+      "tier": 3,
+      "aspect": 1.899,
+      "cells": 2042,
+      "oval": 46,
+      "box": 38,
+      "ovalArea": 55,
+      "ovalOutline": 38,
+      "par": 46,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "maryland",
+      "name": "Maryland",
+      "tier": 3,
+      "aspect": 1.954,
+      "cells": 1565,
+      "oval": 33,
+      "box": 37,
+      "ovalArea": 34,
+      "ovalOutline": 32,
+      "par": 37,
+      "parKind": "box",
+      "perfectTrace": 99
+    },
+    {
+      "id": "peru",
+      "name": "Peru",
+      "tier": 3,
+      "aspect": 0.682,
+      "cells": 2042,
+      "oval": 40,
+      "box": 36,
+      "ovalArea": 54,
+      "ovalOutline": 26,
+      "par": 40,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "mongolia",
+      "name": "Mongolia",
+      "tier": 3,
+      "aspect": 2.091,
+      "cells": 2364,
+      "oval": 48,
+      "box": 37,
+      "ovalArea": 70,
+      "ovalOutline": 26,
+      "par": 48,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "lake-superior",
+      "name": "Lake Superior",
+      "tier": 3,
+      "aspect": 2.043,
+      "cells": 2211,
+      "oval": 43,
+      "box": 37,
+      "ovalArea": 59,
+      "ovalOutline": 27,
+      "par": 43,
+      "parKind": "oval",
+      "perfectTrace": 96
+    },
+    {
+      "id": "canada",
+      "name": "Canada",
+      "tier": 3,
+      "aspect": 1.495,
+      "cells": 2156,
+      "oval": 41,
+      "box": 36,
+      "ovalArea": 59,
+      "ovalOutline": 23,
+      "par": 41,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "greenland",
+      "name": "Greenland",
+      "tier": 1,
+      "aspect": 0.68,
+      "cells": 2034,
+      "oval": 43,
+      "box": 35,
+      "ovalArea": 56,
+      "ovalOutline": 30,
+      "par": 43,
+      "parKind": "oval",
+      "perfectTrace": 95
+    },
+    {
+      "id": "michigan",
+      "name": "Michigan",
+      "tier": 1,
+      "aspect": 0.888,
+      "cells": 2260,
+      "oval": 40,
+      "box": 45,
+      "ovalArea": 57,
+      "ovalOutline": 23,
+      "par": 45,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "taiwan",
+      "name": "Taiwan",
+      "tier": 1,
+      "aspect": 0.507,
+      "cells": 2196,
+      "oval": 42,
+      "box": 38,
+      "ovalArea": 60,
+      "ovalOutline": 25,
+      "par": 42,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "jamaica",
+      "name": "Jamaica",
+      "tier": 1,
+      "aspect": 2.506,
+      "cells": 2345,
+      "oval": 41,
+      "box": 40,
+      "ovalArea": 64,
+      "ovalOutline": 19,
+      "par": 41,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "south-korea",
+      "name": "South Korea",
+      "tier": 1,
+      "aspect": 0.637,
+      "cells": 2775,
+      "oval": 60,
+      "box": 45,
+      "ovalArea": 78,
+      "ovalOutline": 42,
+      "par": 60,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "cyprus",
+      "name": "Cyprus",
+      "tier": 1,
+      "aspect": 2.34,
+      "cells": 2288,
+      "oval": 49,
+      "box": 42,
+      "ovalArea": 63,
+      "ovalOutline": 34,
+      "par": 49,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "lake-michigan",
+      "name": "Lake Michigan",
+      "tier": 1,
+      "aspect": 0.526,
+      "cells": 1967,
+      "oval": 40,
+      "box": 37,
+      "ovalArea": 50,
+      "ovalOutline": 30,
+      "par": 40,
+      "parKind": "oval",
+      "perfectTrace": 98
+    },
+    {
+      "id": "new-york",
+      "name": "New York",
+      "tier": 1,
+      "aspect": 1.119,
+      "cells": 2297,
+      "oval": 42,
+      "box": 48,
+      "ovalArea": 57,
+      "ovalOutline": 27,
+      "par": 48,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "saudi-arabia",
+      "name": "Saudi Arabia",
+      "tier": 1,
+      "aspect": 1.218,
+      "cells": 2241,
+      "oval": 41,
+      "box": 37,
+      "ovalArea": 62,
+      "ovalOutline": 21,
+      "par": 41,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "pakistan",
+      "name": "Pakistan",
+      "tier": 2,
+      "aspect": 1.057,
+      "cells": 1708,
+      "oval": 35,
+      "box": 32,
+      "ovalArea": 44,
+      "ovalOutline": 26,
+      "par": 35,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "afghanistan",
+      "name": "Afghanistan",
+      "tier": 2,
+      "aspect": 1.32,
+      "cells": 2111,
+      "oval": 43,
+      "box": 40,
+      "ovalArea": 55,
+      "ovalOutline": 31,
+      "par": 43,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "nigeria",
+      "name": "Nigeria",
+      "tier": 2,
+      "aspect": 1.227,
+      "cells": 2803,
+      "oval": 55,
+      "box": 50,
+      "ovalArea": 73,
+      "ovalOutline": 38,
+      "par": 55,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "kenya",
+      "name": "Kenya",
+      "tier": 2,
+      "aspect": 0.784,
+      "cells": 2552,
+      "oval": 48,
+      "box": 41,
+      "ovalArea": 69,
+      "ovalOutline": 27,
+      "par": 48,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "ethiopia",
+      "name": "Ethiopia",
+      "tier": 2,
+      "aspect": 1.3,
+      "cells": 2348,
+      "oval": 55,
+      "box": 38,
+      "ovalArea": 70,
+      "ovalOutline": 40,
+      "par": 55,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "tanzania",
+      "name": "Tanzania",
+      "tier": 2,
+      "aspect": 1.033,
+      "cells": 2752,
+      "oval": 52,
+      "box": 50,
+      "ovalArea": 73,
+      "ovalOutline": 32,
+      "par": 52,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "colombia",
+      "name": "Colombia",
+      "tier": 2,
+      "aspect": 0.727,
+      "cells": 2039,
+      "oval": 40,
+      "box": 33,
+      "ovalArea": 60,
+      "ovalOutline": 20,
+      "par": 40,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "venezuela",
+      "name": "Venezuela",
+      "tier": 2,
+      "aspect": 1.169,
+      "cells": 2134,
+      "oval": 46,
+      "box": 35,
+      "ovalArea": 60,
+      "ovalOutline": 32,
+      "par": 46,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "bolivia",
+      "name": "Bolivia",
+      "tier": 2,
+      "aspect": 0.883,
+      "cells": 2497,
+      "oval": 52,
+      "box": 44,
+      "ovalArea": 67,
+      "ovalOutline": 38,
+      "par": 52,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "ecuador",
+      "name": "Ecuador",
+      "tier": 2,
+      "aspect": 0.886,
+      "cells": 2363,
+      "oval": 57,
+      "box": 39,
+      "ovalArea": 68,
+      "ovalOutline": 45,
+      "par": 57,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "panama",
+      "name": "Panama",
+      "tier": 2,
+      "aspect": 2.425,
+      "cells": 2007,
+      "oval": 51,
+      "box": 44,
+      "ovalArea": 52,
+      "ovalOutline": 49,
+      "par": 51,
+      "parKind": "oval",
+      "perfectTrace": 98
+    },
+    {
+      "id": "cambodia",
+      "name": "Cambodia",
+      "tier": 2,
+      "aspect": 1.201,
+      "cells": 2868,
+      "oval": 59,
+      "box": 50,
+      "ovalArea": 77,
+      "ovalOutline": 40,
+      "par": 59,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "malaysia",
+      "name": "Malaysia",
+      "tier": 2,
+      "aspect": 3.118,
+      "cells": 1117,
+      "oval": 33,
+      "box": 26,
+      "ovalArea": 28,
+      "ovalOutline": 37,
+      "par": 33,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "myanmar",
+      "name": "Myanmar",
+      "tier": 2,
+      "aspect": 0.452,
+      "cells": 1592,
+      "oval": 34,
+      "box": 26,
+      "ovalArea": 47,
+      "ovalOutline": 21,
+      "par": 34,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "nepal",
+      "name": "Nepal",
+      "tier": 2,
+      "aspect": 1.774,
+      "cells": 1825,
+      "oval": 30,
+      "box": 37,
+      "ovalArea": 43,
+      "ovalOutline": 17,
+      "par": 37,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "austria",
+      "name": "Austria",
+      "tier": 2,
+      "aspect": 1.977,
+      "cells": 2240,
+      "oval": 50,
+      "box": 40,
+      "ovalArea": 61,
+      "ovalOutline": 39,
+      "par": 50,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "switzerland",
+      "name": "Switzerland",
+      "tier": 2,
+      "aspect": 1.578,
+      "cells": 2456,
+      "oval": 55,
+      "box": 41,
+      "ovalArea": 72,
+      "ovalOutline": 39,
+      "par": 55,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "belgium",
+      "name": "Belgium",
+      "tier": 2,
+      "aspect": 1.23,
+      "cells": 2248,
+      "oval": 47,
+      "box": 38,
+      "ovalArea": 62,
+      "ovalOutline": 31,
+      "par": 47,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "denmark",
+      "name": "Denmark",
+      "tier": 2,
+      "aspect": 0.841,
+      "cells": 1834,
+      "oval": 44,
+      "box": 38,
+      "ovalArea": 49,
+      "ovalOutline": 40,
+      "par": 44,
+      "parKind": "oval",
+      "perfectTrace": 98
+    },
+    {
+      "id": "czechia",
+      "name": "Czechia",
+      "tier": 2,
+      "aspect": 1.771,
+      "cells": 2570,
+      "oval": 59,
+      "box": 43,
+      "ovalArea": 76,
+      "ovalOutline": 42,
+      "par": 59,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "hungary",
+      "name": "Hungary",
+      "tier": 2,
+      "aspect": 1.647,
+      "cells": 2501,
+      "oval": 48,
+      "box": 40,
+      "ovalArea": 68,
+      "ovalOutline": 28,
+      "par": 48,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "romania",
+      "name": "Romania",
+      "tier": 2,
+      "aspect": 1.435,
+      "cells": 2723,
+      "oval": 60,
+      "box": 46,
+      "ovalArea": 78,
+      "ovalOutline": 41,
+      "par": 60,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "bulgaria",
+      "name": "Bulgaria",
+      "tier": 2,
+      "aspect": 1.53,
+      "cells": 2869,
+      "oval": 56,
+      "box": 52,
+      "ovalArea": 74,
+      "ovalOutline": 38,
+      "par": 56,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "virginia",
+      "name": "Virginia",
+      "tier": 2,
+      "aspect": 2.135,
+      "cells": 2021,
+      "oval": 39,
+      "box": 42,
+      "ovalArea": 49,
+      "ovalOutline": 30,
+      "par": 42,
+      "parKind": "box",
+      "perfectTrace": 96
+    },
+    {
+      "id": "north-carolina",
+      "name": "North Carolina",
+      "tier": 2,
+      "aspect": 2.553,
+      "cells": 2377,
+      "oval": 48,
+      "box": 49,
+      "ovalArea": 63,
+      "ovalOutline": 34,
+      "par": 49,
+      "parKind": "box",
+      "perfectTrace": 98
+    },
+    {
+      "id": "minnesota",
+      "name": "Minnesota",
+      "tier": 2,
+      "aspect": 0.909,
+      "cells": 2476,
+      "oval": 49,
+      "box": 47,
+      "ovalArea": 63,
+      "ovalOutline": 36,
+      "par": 49,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "wisconsin",
+      "name": "Wisconsin",
+      "tier": 2,
+      "aspect": 0.98,
+      "cells": 2577,
+      "oval": 60,
+      "box": 48,
+      "ovalArea": 72,
+      "ovalOutline": 47,
+      "par": 60,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "washington",
+      "name": "Washington",
+      "tier": 2,
+      "aspect": 1.555,
+      "cells": 3312,
+      "oval": 69,
+      "box": 70,
+      "ovalArea": 83,
+      "ovalOutline": 55,
+      "par": 70,
+      "parKind": "box",
+      "perfectTrace": 95
+    },
+    {
+      "id": "oregon",
+      "name": "Oregon",
+      "tier": 2,
+      "aspect": 1.374,
+      "cells": 3492,
+      "oval": 58,
+      "box": 66,
+      "ovalArea": 79,
+      "ovalOutline": 37,
+      "par": 66,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "maine",
+      "name": "Maine",
+      "tier": 2,
+      "aspect": 0.655,
+      "cells": 2306,
+      "oval": 46,
+      "box": 42,
+      "ovalArea": 64,
+      "ovalOutline": 28,
+      "par": 46,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "great-salt-lake",
+      "name": "Great Salt Lake",
+      "tier": 2,
+      "aspect": 0.827,
+      "cells": 1869,
+      "oval": 35,
+      "box": 33,
+      "ovalArea": 49,
+      "ovalOutline": 22,
+      "par": 35,
+      "parKind": "oval",
+      "perfectTrace": 98
+    },
+    {
+      "id": "kazakhstan",
+      "name": "Kazakhstan",
+      "tier": 3,
+      "aspect": 1.838,
+      "cells": 2426,
+      "oval": 56,
+      "box": 39,
+      "ovalArea": 73,
+      "ovalOutline": 40,
+      "par": 56,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "namibia",
+      "name": "Namibia",
+      "tier": 3,
+      "aspect": 1.048,
+      "cells": 1948,
+      "oval": 39,
+      "box": 38,
+      "ovalArea": 51,
+      "ovalOutline": 27,
+      "par": 39,
+      "parKind": "oval",
+      "perfectTrace": 99
+    },
+    {
+      "id": "angola",
+      "name": "Angola",
+      "tier": 3,
+      "aspect": 0.988,
+      "cells": 2948,
+      "oval": 55,
+      "box": 53,
+      "ovalArea": 74,
+      "ovalOutline": 36,
+      "par": 55,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "zambia",
+      "name": "Zambia",
+      "tier": 3,
+      "aspect": 1.154,
+      "cells": 2387,
+      "oval": 44,
+      "box": 46,
+      "ovalArea": 61,
+      "ovalOutline": 26,
+      "par": 46,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "dr-congo",
+      "name": "DR Congo",
+      "tier": 3,
+      "aspect": 1.014,
+      "cells": 2319,
+      "oval": 45,
+      "box": 41,
+      "ovalArea": 62,
+      "ovalOutline": 27,
+      "par": 45,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "uruguay",
+      "name": "Uruguay",
+      "tier": 3,
+      "aspect": 0.924,
+      "cells": 2853,
+      "oval": 62,
+      "box": 50,
+      "ovalArea": 77,
+      "ovalOutline": 47,
+      "par": 62,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "paraguay",
+      "name": "Paraguay",
+      "tier": 3,
+      "aspect": 0.935,
+      "cells": 2214,
+      "oval": 42,
+      "box": 45,
+      "ovalArea": 56,
+      "ovalOutline": 27,
+      "par": 45,
+      "parKind": "box",
+      "perfectTrace": 100
+    },
+    {
+      "id": "guatemala",
+      "name": "Guatemala",
+      "tier": 3,
+      "aspect": 0.946,
+      "cells": 2407,
+      "oval": 52,
+      "box": 45,
+      "ovalArea": 68,
+      "ovalOutline": 36,
+      "par": 52,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "nicaragua",
+      "name": "Nicaragua",
+      "tier": 3,
+      "aspect": 1.03,
+      "cells": 2415,
+      "oval": 42,
+      "box": 39,
+      "ovalArea": 64,
+      "ovalOutline": 20,
+      "par": 42,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "honduras",
+      "name": "Honduras",
+      "tier": 3,
+      "aspect": 1.97,
+      "cells": 2201,
+      "oval": 56,
+      "box": 39,
+      "ovalArea": 64,
+      "ovalOutline": 48,
+      "par": 56,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "latvia",
+      "name": "Latvia",
+      "tier": 3,
+      "aspect": 1.64,
+      "cells": 2402,
+      "oval": 51,
+      "box": 43,
+      "ovalArea": 65,
+      "ovalOutline": 37,
+      "par": 51,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "lithuania",
+      "name": "Lithuania",
+      "tier": 3,
+      "aspect": 1.294,
+      "cells": 2727,
+      "oval": 61,
+      "box": 52,
+      "ovalArea": 74,
+      "ovalOutline": 47,
+      "par": 61,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "estonia",
+      "name": "Estonia",
+      "tier": 3,
+      "aspect": 1.16,
+      "cells": 2788,
+      "oval": 60,
+      "box": 48,
+      "ovalArea": 76,
+      "ovalOutline": 45,
+      "par": 60,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "belarus",
+      "name": "Belarus",
+      "tier": 3,
+      "aspect": 1.161,
+      "cells": 2621,
+      "oval": 57,
+      "box": 44,
+      "ovalArea": 75,
+      "ovalOutline": 40,
+      "par": 57,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "slovakia",
+      "name": "Slovakia",
+      "tier": 3,
+      "aspect": 2.042,
+      "cells": 2465,
+      "oval": 51,
+      "box": 44,
+      "ovalArea": 67,
+      "ovalOutline": 35,
+      "par": 51,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "georgia",
+      "name": "Georgia",
+      "tier": 3,
+      "aspect": 1.985,
+      "cells": 1988,
+      "oval": 37,
+      "box": 34,
+      "ovalArea": 52,
+      "ovalOutline": 22,
+      "par": 37,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "kentucky",
+      "name": "Kentucky",
+      "tier": 3,
+      "aspect": 2.258,
+      "cells": 2334,
+      "oval": 51,
+      "box": 41,
+      "ovalArea": 63,
+      "ovalOutline": 40,
+      "par": 51,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "new-jersey",
+      "name": "New Jersey",
+      "tier": 3,
+      "aspect": 0.51,
+      "cells": 2321,
+      "oval": 49,
+      "box": 39,
+      "ovalArea": 66,
+      "ovalOutline": 33,
+      "par": 49,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "lake-ladoga",
+      "name": "Lake Ladoga",
+      "tier": 3,
+      "aspect": 0.813,
+      "cells": 2214,
+      "oval": 53,
+      "box": 37,
+      "ovalArea": 66,
+      "ovalOutline": 41,
+      "par": 53,
+      "parKind": "oval",
+      "perfectTrace": 100
+    },
+    {
+      "id": "lake-titicaca",
+      "name": "Lake Titicaca",
+      "tier": 3,
+      "aspect": 1.041,
+      "cells": 1582,
+      "oval": 34,
+      "box": 28,
+      "ovalArea": 42,
+      "ovalOutline": 25,
+      "par": 34,
+      "parKind": "oval",
+      "perfectTrace": 100
+    }
+  ],
+  "schedule_first_28_days": [
+    {
+      "day": 1,
+      "tier": 1,
+      "shape": "florida"
+    },
+    {
+      "day": 2,
+      "tier": 2,
+      "shape": "ireland"
+    },
+    {
+      "day": 3,
+      "tier": 2,
+      "shape": "oklahoma"
+    },
+    {
+      "day": 4,
+      "tier": 2,
+      "shape": "france"
+    },
+    {
+      "day": 5,
+      "tier": 3,
+      "shape": "massachusetts"
+    },
+    {
+      "day": 6,
+      "tier": 3,
+      "shape": "canada"
+    },
+    {
+      "day": 7,
+      "tier": 1,
+      "shape": "italy"
+    },
+    {
+      "day": 8,
+      "tier": 1,
+      "shape": "brazil"
+    },
+    {
+      "day": 9,
+      "tier": 2,
+      "shape": "louisiana"
+    },
+    {
+      "day": 10,
+      "tier": 2,
+      "shape": "mexico"
+    },
+    {
+      "day": 11,
+      "tier": 2,
+      "shape": "turkey"
+    },
+    {
+      "day": 12,
+      "tier": 3,
+      "shape": "lake-superior"
+    },
+    {
+      "day": 13,
+      "tier": 3,
+      "shape": "greece"
+    },
+    {
+      "day": 14,
+      "tier": 1,
+      "shape": "california"
+    },
+    {
+      "day": 15,
+      "tier": 1,
+      "shape": "madagascar"
+    },
+    {
+      "day": 16,
+      "tier": 2,
+      "shape": "argentina"
+    },
+    {
+      "day": 17,
+      "tier": 2,
+      "shape": "somalia"
+    },
+    {
+      "day": 18,
+      "tier": 2,
+      "shape": "south-africa"
+    },
+    {
+      "day": 19,
+      "tier": 3,
+      "shape": "norway"
+    },
+    {
+      "day": 20,
+      "tier": 3,
+      "shape": "maryland"
+    },
+    {
+      "day": 21,
+      "tier": 1,
+      "shape": "iceland"
+    },
+    {
+      "day": 22,
+      "tier": 1,
+      "shape": "texas"
+    },
+    {
+      "day": 23,
+      "tier": 2,
+      "shape": "idaho"
+    },
+    {
+      "day": 24,
+      "tier": 2,
+      "shape": "chile"
+    },
+    {
+      "day": 25,
+      "tier": 2,
+      "shape": "thailand"
+    },
+    {
+      "day": 26,
+      "tier": 3,
+      "shape": "poland"
+    },
+    {
+      "day": 27,
+      "tier": 3,
+      "shape": "indonesia"
+    },
+    {
+      "day": 28,
+      "tier": 1,
+      "shape": "sri-lanka"
+    }
+  ],
+  "checks": [
+    {
+      "name": "perfect trace of italy scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of australia scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of india scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of iceland scores >= 90",
+      "ok": true,
+      "detail": "97"
+    },
+    {
+      "name": "perfect trace of madagascar scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of sri-lanka scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of texas scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of florida scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of california scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of brazil scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of egypt scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of nevada scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of chile scores >= 90",
+      "ok": true,
+      "detail": "97"
+    },
+    {
+      "name": "perfect trace of japan scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of uk scores >= 90",
+      "ok": true,
+      "detail": "97"
+    },
+    {
+      "name": "perfect trace of ireland scores >= 90",
+      "ok": true,
+      "detail": "97"
+    },
+    {
+      "name": "perfect trace of france scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of spain scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of mexico scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of finland scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of sweden scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of new-zealand scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of cuba scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of vietnam scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of turkey scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of china scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of argentina scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of south-africa scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of thailand scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of portugal scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of somalia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of oklahoma scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of idaho scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of louisiana scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of lake-victoria scores >= 90",
+      "ok": true,
+      "detail": "97"
+    },
+    {
+      "name": "perfect trace of norway scores >= 90",
+      "ok": true,
+      "detail": "96"
+    },
+    {
+      "name": "perfect trace of greece scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of germany scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of indonesia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of philippines scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of ukraine scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of poland scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of croatia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of massachusetts scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of maryland scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of peru scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of mongolia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of lake-superior scores >= 90",
+      "ok": true,
+      "detail": "96"
+    },
+    {
+      "name": "perfect trace of canada scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of greenland scores >= 90",
+      "ok": true,
+      "detail": "95"
+    },
+    {
+      "name": "perfect trace of michigan scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of taiwan scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of jamaica scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of south-korea scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of cyprus scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of lake-michigan scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of new-york scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of saudi-arabia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of pakistan scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of afghanistan scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of nigeria scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of kenya scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of ethiopia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of tanzania scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of colombia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of venezuela scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of bolivia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of ecuador scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of panama scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of cambodia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of malaysia scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of myanmar scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of nepal scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of austria scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of switzerland scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of belgium scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of denmark scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of czechia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of hungary scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of romania scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of bulgaria scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of virginia scores >= 90",
+      "ok": true,
+      "detail": "96"
+    },
+    {
+      "name": "perfect trace of north-carolina scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of minnesota scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of wisconsin scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of washington scores >= 90",
+      "ok": true,
+      "detail": "95"
+    },
+    {
+      "name": "perfect trace of oregon scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of maine scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of great-salt-lake scores >= 90",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "perfect trace of kazakhstan scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of namibia scores >= 90",
+      "ok": true,
+      "detail": "99"
+    },
+    {
+      "name": "perfect trace of angola scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of zambia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of dr-congo scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of uruguay scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of paraguay scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of guatemala scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of nicaragua scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of honduras scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of latvia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of lithuania scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of estonia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of belarus scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of slovakia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of georgia scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of kentucky scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of new-jersey scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of lake-ladoga scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "perfect trace of lake-titicaca scores >= 90",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "stroke encoding round trip within 1/255",
+      "ok": true
+    },
+    {
+      "name": "closed loop survives encoding",
+      "ok": true
+    },
+    {
+      "name": "dots and tiny drawings are rejected",
+      "ok": true
+    },
+    {
+      "name": "double submit keeps the first play",
+      "ok": true
+    },
+    {
+      "name": "square scores the box baseline",
+      "ok": true
+    },
+    {
+      "name": "future day rejected",
+      "ok": true
+    },
+    {
+      "name": "logged-out submit rejected",
+      "ok": true
+    },
+    {
+      "name": "empty drawing rejected",
+      "ok": true
+    },
+    {
+      "name": "garbage input rejected",
+      "ok": true
+    },
+    {
+      "name": "hive counts both players",
+      "ok": true
+    },
+    {
+      "name": "a drawing at or below par is scored but kept out of the hive",
+      "ok": true
+    },
+    {
+      "name": "a drawing above par goes into the hive",
+      "ok": true
+    },
+    {
+      "name": "recap counts only hive drawings and says how many stayed out",
+      "ok": true
+    },
+    {
+      "name": "a score within 5 points of par is \"on par\" and stays out of the hive; 6 over goes in",
+      "ok": true
+    },
+    {
+      "name": "first touch starts the clock on the server; a second start resumes it",
+      "ok": true
+    },
+    {
+      "name": "the time kept is the server clock, not what the client sends",
+      "ok": true
+    },
+    {
+      "name": "a drawing sent long after the first touch is refused",
+      "ok": true
+    },
+    {
+      "name": "after a try runs out, the next touch starts a fresh 30 s",
+      "ok": true
+    },
+    {
+      "name": "outline hidden before you play",
+      "ok": true
+    },
+    {
+      "name": "streak starts at 1 on today",
+      "ok": true
+    },
+    {
+      "name": "streak grows on the next day",
+      "ok": true
+    },
+    {
+      "name": "re-score restores the current score once",
+      "ok": true
+    },
+    {
+      "name": "schedule tier matches shape tier",
+      "ok": true
+    },
+    {
+      "name": "tomorrow has a ballot of 3 places of its tier",
+      "ok": true
+    },
+    {
+      "name": "with no votes the first place is the fixed schedule",
+      "ok": true
+    },
+    {
+      "name": "vote needs a play today first",
+      "ok": true
+    },
+    {
+      "name": "vote for a place off the ballot is refused",
+      "ok": true
+    },
+    {
+      "name": "logged-out vote is refused",
+      "ok": true
+    },
+    {
+      "name": "one vote per player: a second vote keeps the first",
+      "ok": true
+    },
+    {
+      "name": "the most-voted place is the next day",
+      "ok": true
+    },
+    {
+      "name": "the recap says the players picked the place",
+      "ok": true,
+      "detail": "Today's place, Somalia, was picked by the players: 1 of 1 vote. Draw it in the post above (30 seconds, one try), then vote for tomorrow's place."
+    },
+    {
+      "name": "a locked day does not change",
+      "ok": true
+    },
+    {
+      "name": "a voted place is not on the next same-tier ballot",
+      "ok": true
+    },
+    {
+      "name": "days before voting keep the fixed schedule",
+      "ok": true
+    },
+    {
+      "name": "no votes: 40 days follow the fixed schedule",
+      "ok": true
+    },
+    {
+      "name": "a tiny closed circle in a corner is accepted",
+      "ok": true
+    },
+    {
+      "name": "a closed figure eight is accepted",
+      "ok": true
+    },
+    {
+      "name": "a bare diagonal line is not accepted as an outline",
+      "ok": true
+    },
+    {
+      "name": "a near-flat line is refused",
+      "ok": true
+    },
+    {
+      "name": "a plain oval drawn on the pad (90 points, any size) scores exactly par on every oval-par shape",
+      "ok": true
+    },
+    {
+      "name": "an oval drawn smaller scores the same oval score within 1 point",
+      "ok": true
+    },
+    {
+      "name": "half an outline is not stretched into a whole one: the left half of a perfect trace scores at least 15 points less (median over shapes)",
+      "ok": true,
+      "detail": "median drop 64"
+    },
+    {
+      "name": "a request body of null or a number is refused with a message, not a crash",
+      "ok": true
+    },
+    {
+      "name": "a scribble, a zigzag or a page of parallel lines reaches the hive (beats par by more than 5) on at most 5% of the shapes",
+      "ok": true,
+      "detail": "reaches the hive on 3 of 109: japan +7, indonesia +11, philippines +7"
+    },
+    {
+      "name": "a scribble, a zigzag or a page of parallel lines does not beat par on at least 90% of the shapes (archipelagos and thin countries are the exceptions)",
+      "ok": true,
+      "detail": "beats par on 9 of 109: chile +1, japan +7, sweden +1, new-zealand +5, cuba +1, norway +1, greece +4, indonesia +11, philippines +7"
+    },
+    {
+      "name": "a triangle, a box or a 4-sided blob never reaches the hive (58 crude shapes x 109 places)",
+      "ok": true
+    },
+    {
+      "name": "a perfect trace of every place has more than 5 corners, so the corner rule never keeps a real outline out",
+      "ok": true
+    }
+  ],
+  "all_checks_pass": true
 }

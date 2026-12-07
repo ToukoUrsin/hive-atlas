@@ -290,9 +290,9 @@ function verdict(score: number, par: number): string {
   if (score >= 70) return 'Anyone would recognise it.';
   if (score - par >= 10) return 'Clearly better than a blob.';
   if (score - par > NEAR) return 'Better than a blob.';
-  if (Math.abs(score - par) <= NEAR) return 'So close. A few more points and you are in the hive.';
-  if (score >= 25) return 'A tough one. Tomorrow is a new place.';
-  return 'Bold new borders. Tomorrow is a new place.';
+  if (score > par) return 'Just past par. Beat it by ' + (NEAR + 1) + ' to join the hive.';
+  if (score >= par - NEAR) return 'No better than a plain shape. The coastline is where the points are.';
+  return 'A tough one. Tomorrow is a new place.';
 }
 
 function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchive: () => void; onToday: () => void; onState: (s: DayState) => void }) {
@@ -435,11 +435,13 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
           </div>
         </div>
         <p className="text-[13px] text-muted mt-1">
-          Everyone who beat par, stacked into one map. Darker = more people drew there.
+          Every drawing that beat par by {NEAR + 1}+, stacked into one map. Darker = more people drew there.
         </p>
         {!r.inHive && (
           <p className="text-[13px] mt-2 rounded-lg bg-line/60 px-3 py-2">
-            Yours is scored but not in the hive: beat par by {NEAR + 1} or more to get in.
+            {r.hiveBlock === 'simple'
+              ? `Yours is scored but not in the hive: it has fewer than 5 corners, and a triangle or a box does not shape the map.`
+              : `Yours is scored but not in the hive: beat par by ${NEAR + 1} or more to get in.`}
           </p>
         )}
         {r.hivePlayers === 0 && (
@@ -509,9 +511,9 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
 
       {gallery && (
         <section ref={galleryRef} className="mx-4 mt-3 rounded-2xl bg-card ring-1 ring-line p-4 scroll-mt-3">
-          <h2 className="font-display text-[18px] font-semibold">How others drew {s.shape.name}</h2>
+          <h2 className="font-display text-[18px] font-semibold">Others in the hive</h2>
           {gallery.items.length === 0 ? (
-            <p className="text-[13px] text-muted mt-2">Nobody else yet. Check back later today.</p>
+            <p className="text-[13px] text-muted mt-2">No one else is in the hive yet. Check back later today.</p>
           ) : (
             <div className="grid grid-cols-3 gap-3 mt-3">
               {gallery.items.map((g, i) => (

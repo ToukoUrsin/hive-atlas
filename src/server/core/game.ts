@@ -3,7 +3,7 @@
 import shapesJson from '../../shared/shapes.json';
 import {
   CELLS, EMOJI_KEY, GRID, boxMask, decodeStrokes, drawingMask, emojiCompare, encodeStrokes, fromB64, hiveMask,
-  normalize, ovalMask, scoreOf, shapeMask, toB64, type ShapeDef, type Stroke,
+  corners, normalize, ovalMask, scoreOf, shapeMask, toB64, type ShapeDef, type Stroke,
 } from '../../shared/geo';
 import { NEAR_PAR, TIME_LIMIT_MS, dayOf, labelOf, makeBallot, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
 import type { ArchiveItem, DayState, GalleryItem, Reveal, ShapeInfo, VoteState } from '../../shared/api';
@@ -232,7 +232,8 @@ async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null
     hiveScore,
     players,
     hivePlayers,
-    inHive: !!you && inHive(you.s, s),
+    inHive: !!you && inHive(you.s, s, decodeStrokes(fromB64(you.k))),
+    hiveBlock: you ? hiveBlock(you.s, s, decodeStrokes(fromB64(you.k))) : null,
     hist,
     rank,
     tied,
@@ -353,7 +354,7 @@ export async function submit(st: Store, now: number, userId: string | null, user
   if (fresh) {
     const cells: number[] = [];
     for (let i = 0; i < CELLS; i++) if (mask[i]) cells.push(i);
-    const hive = inHive(score, s);
+    const hive = inHive(score, s, norm);
     await Promise.all([
       st.incrBy(`d:${day}:n`, 1),
       st.hIncrBy(`d:${day}:hist`, String(score), 1),
@@ -394,15 +395,19 @@ export async function tryOnly(st: Store, now: number, raw: unknown): Promise<Sub
   return { ok: true, state, fresh: false };
 }
 
-export async function gallery(st: Store, day: number, userId: string | null): Promise<GalleryItem[]> {
-  const recent = await st.zRange(`d:${day}:recent`, 0, 15, { by: 'rank', reverse: true });
-  const ids = recent.map((r) => r.member).filter((m) => m !== userId).slice(0, 12);
+/** Others' drawings: the latest ones that made the hive (at-par blobs and junk are not shown off). */
+export async function gallery(st: Store, day: number, userId: string | null, now = Date.now()): Promise<GalleryItem[]> {
+  const recent = await st.zRange(`d:${day}:recent`, 0, 60, { by: 'rank', reverse: true });
+  const ids = recent.map((r) => r.member).filter((m) => m !== userId);
   if (!ids.length) return [];
+  const s = (await places(st, dayOf(now))).of(day);
   const recs = await st.hMGet(`d:${day}:u`, ids);
-  return recs.filter((r): r is string => !!r).map((r) => {
-    const p = JSON.parse(r) as PlayRec;
-    return { name: p.n, score: p.s, strokes: p.k };
-  });
+  return recs
+    .filter((r): r is string => !!r)
+    .map((r) => JSON.parse(r) as PlayRec)
+    .filter((p) => inHive(p.s, s, decodeStrokes(fromB64(p.k))))
+    .slice(0, 12)
+    .map((p) => ({ name: p.n, score: p.s, strokes: p.k }));
 }
 
 export async function archive(st: Store, now: number, userId: string | null): Promise<ArchiveItem[]> {
@@ -491,8 +496,15 @@ async function pickedLine(st: Store, day: number, pl: Places): Promise<string[] 
 
 /** Re-score plays stored before the current scoring (v1: area only) from their saved strokes. Idempotent. */
 /** A drawing that does not beat par (a plain oval or box) by more than NEAR_PAR points is scored but kept out of the hive, so junk cannot smear the crowd's map. Same line as the "beat par" badge. */
-export function inHive(score: number, s: ShapeDef): boolean {
-  return score > parOf(s).par + NEAR_PAR;
+/** fewer corners than this (a triangle, a box, a 4-sided blob) never shapes the hive, whatever it scores */
+export const MIN_CORNERS = 5;
+export function hiveBlock(score: number, s: ShapeDef, strokes: Stroke[] | null): 'par' | 'simple' | null {
+  if (score <= parOf(s).par + NEAR_PAR) return 'par';
+  if (strokes && corners(strokes) < MIN_CORNERS) return 'simple';
+  return null;
+}
+export function inHive(score: number, s: ShapeDef, strokes: Stroke[] | null = null): boolean {
+  return hiveBlock(score, s, strokes) === null;
 }
 
 /** drawings stacked in a day's hive: every saved play except those that did not beat par */

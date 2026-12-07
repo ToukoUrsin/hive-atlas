@@ -274,6 +274,35 @@ export function scoreParts(a: Uint8Array, target: Uint8Array): { area: number; o
   return { area: Math.round(ar * 100), outline: Math.round(ol * 100), score: Math.round((ar + ol) * 50) };
 }
 
+function simplify(p: Pt[], e: number): Pt[] {
+  if (p.length < 3) return p;
+  const a = p[0]!, b = p[p.length - 1]!;
+  let mi = 0, md = 0;
+  for (let i = 1; i < p.length - 1; i++) {
+    const q = p[i]!;
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const L = Math.hypot(dx, dy);
+    const d = L < 1e-9 ? Math.hypot(q[0] - a[0], q[1] - a[1]) : Math.abs(dy * q[0] - dx * q[1] + b[0] * a[1] - b[1] * a[0]) / L;
+    if (d > md) { md = d; mi = i; }
+  }
+  return md > e ? simplify(p.slice(0, mi + 1), e).slice(0, -1).concat(simplify(p.slice(mi), e)) : [a, b];
+}
+/** Corners of a drawing: the points left after straightening every line to within 5% of the frame. A triangle has 3, a box 4; a perfect trace of every place in the game has at least 6. */
+export function corners(strokes: Stroke[]): number {
+  const n = normalize(strokes);
+  if (!n) return 0;
+  let c = 0;
+  for (const s of n) {
+    const d0 = (q: Pt) => Math.hypot(q[0] - s[0]![0], q[1] - s[0]![1]);
+    const closed = d0(s[s.length - 1]!) < 0.08;
+    let far = 0;
+    for (let i = 1; i < s.length; i++) if (d0(s[i]!) > d0(s[far]!)) far = i;
+    const k = closed ? simplify(s.slice(0, far + 1), 0.05).slice(0, -1).concat(simplify(s.slice(far), 0.05)) : simplify(s, 0.05);
+    c += closed ? k.length - 1 : k.length;
+  }
+  return c;
+}
+
 /** 0-100 integer match score: mean of area overlap and outline match. */
 export function scoreOf(a: Uint8Array | null, target: Uint8Array): number {
   return a ? scoreParts(a, target).score : 0;
