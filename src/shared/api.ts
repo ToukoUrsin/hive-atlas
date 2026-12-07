@@ -41,7 +41,22 @@ export type DayState = {
   /** yesterday's crowd picture for the start screen */
   yesterday: { day: number; name: string; players: number; hive: string; hiveScore: number; aspect: number } | null;
   msToNext: number;
+  /** tomorrow's ballot (today's puzzle only, from the first voted day on) */
+  vote: VoteState | null;
 };
+
+export type VoteOption = { id: string; name: string; kind: string; votes: number };
+export type VoteState = {
+  /** the day being voted on (tomorrow) */
+  day: number;
+  weekday: string;
+  tier: number;
+  options: VoteOption[];
+  /** your pick's shape id, if you voted */
+  yours: string | null;
+  total: number;
+};
+export type VoteResponse = { type: 'vote'; vote: VoteState; message: string };
 
 export type Reveal = {
   outline: Outline;

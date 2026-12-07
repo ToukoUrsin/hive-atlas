@@ -1,6 +1,6 @@
 {
-  "measured_at": "2026-12-07T00:20:59.410Z",
-  "commit": "d72a58e",
+  "measured_at": "2026-12-07T01:55:12.064Z",
+  "commit": "uncommitted",
   "method": "Drawing fitted to the frame (long side fills it, short side stretched at most 1.3x as much), target stretched to the frame; the region the drawn lines enclose is filled solid; both rasterised on a 64x64 grid and scored 0-100 as the mean of area overlap (intersection over union) and outline match (F0.5 of precision = share of every drawn line within 2 cells of the real edge, and recall = share of the real edge within 2 cells of the drawing's edge). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.",
   "grid": 64,
   "cells": 4096,
@@ -1168,6 +1168,55 @@
     },
     {
       "name": "schedule tier matches shape tier",
+      "ok": true
+    },
+    {
+      "name": "tomorrow has a ballot of 3 places of its tier",
+      "ok": true
+    },
+    {
+      "name": "with no votes the first place is the fixed schedule",
+      "ok": true
+    },
+    {
+      "name": "vote needs a play today first",
+      "ok": true
+    },
+    {
+      "name": "vote for a place off the ballot is refused",
+      "ok": true
+    },
+    {
+      "name": "logged-out vote is refused",
+      "ok": true
+    },
+    {
+      "name": "one vote per player: a second vote keeps the first",
+      "ok": true
+    },
+    {
+      "name": "the most-voted place is the next day",
+      "ok": true
+    },
+    {
+      "name": "the recap says the players picked the place",
+      "ok": true,
+      "detail": "Today's place, Somalia, was picked by the players: 1 of 1 vote. Draw it in the post above (30 seconds, one try), then vote for tomorrow's place."
+    },
+    {
+      "name": "a locked day does not change",
+      "ok": true
+    },
+    {
+      "name": "a voted place is not on the ballot again for 3 weeks",
+      "ok": true
+    },
+    {
+      "name": "days before voting keep the fixed schedule",
+      "ok": true
+    },
+    {
+      "name": "no votes: 40 days follow the fixed schedule",
       "ok": true
     },
     {

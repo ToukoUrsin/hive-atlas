@@ -46,8 +46,8 @@ function mulberry32(seed: number) {
   };
 }
 
-/** Deterministic schedule: day -> shape id. Each tier cycles through its own shuffled list. */
-export function makeSchedule(shapes: { id: string; tier: number }[]) {
+/** Each tier's shapes in a fixed shuffled order. */
+function tierLists(shapes: { id: string; tier: number }[]) {
   const lists: Record<number, string[]> = { 1: [], 2: [], 3: [] };
   for (const s of shapes) lists[s.tier]!.push(s.id);
   for (const t of [1, 2, 3]) {
@@ -58,19 +58,44 @@ export function makeSchedule(shapes: { id: string; tier: number }[]) {
       [l[i], l[j]] = [l[j]!, l[i]!];
     }
   }
-  // Pinned openers: the first week shows the range of the game.
-  const pinned: Record<number, string> = {};
+  return lists;
+}
+
+/** How many earlier days had the same tier as this one: the day's slot in its tier's list. */
+function slotOf(day: number): number {
+  const t = tierOf(day);
+  let k = 0;
+  for (let d = 1; d < day; d++) if (tierOf(d) === t) k++;
+  return k;
+}
+
+/** Deterministic schedule: day -> shape id. Each tier cycles through its own shuffled list. */
+export function makeSchedule(shapes: { id: string; tier: number }[]) {
+  const lists = tierLists(shapes);
   const cache = new Map<number, string>();
   return (day: number): string => {
-    if (pinned[day]) return pinned[day]!;
     const hit = cache.get(day);
     if (hit) return hit;
-    const t = tierOf(day);
-    let k = 0;
-    for (let d = 1; d < day; d++) if (tierOf(d) === t && !pinned[d]) k++;
-    const l = lists[t]!;
-    const id = l[k % l.length]!;
+    const l = lists[tierOf(day)]!;
+    const id = l[slotOf(day) % l.length]!;
     cache.set(day, id);
     return id;
+  };
+}
+
+/** The ballot for a day: up to n shapes of that day's tier, walking its list from the day's slot and
+ *  skipping shapes in `used` (recent days). With nothing used, the first one is the fixed schedule's shape. */
+export function makeBallot(shapes: { id: string; tier: number }[]) {
+  const lists = tierLists(shapes);
+  return (day: number, used: Set<string>, n = 3): string[] => {
+    const l = lists[tierOf(day)]!;
+    const k = slotOf(day);
+    const out: string[] = [];
+    for (let i = 0; i < l.length && out.length < n; i++) {
+      const id = l[(k + i) % l.length]!;
+      if (!used.has(id)) out.push(id);
+    }
+    if (!out.length) out.push(l[k % l.length]!);
+    return out;
   };
 }

@@ -1,7 +1,7 @@
 // Measures every number the README and the video use, and checks the game's invariants.
 // Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 import { CELLS, MIN_FILL, fillOf, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
-import { SHAPES, parOf, rescoreAll, shapeForDay, submit, targetMask, dayState } from '../src/server/core/game';
+import { SHAPES, VOTE_FROM, parOf, places, recapText, rescoreAll, shapeForDay, submit, targetMask, dayState, vote } from '../src/server/core/game';
 import { EPOCH, TIME_LIMIT_MS, tierOf } from '../src/shared/days';
 import filmDrawing from './film-drawing.json';
 import { memStore } from '../src/preview/memstore';
@@ -69,6 +69,40 @@ check('streak grows on the next day', next.ok && next.state.streak === 2);
 // Schedule: weekday difficulty curve.
 const firstWeeks = Array.from({ length: 28 }, (_, i) => i + 1).map((d) => ({ day: d, tier: tierOf(d), shape: shapeForDay(d).id }));
 check('schedule tier matches shape tier', firstWeeks.every((x) => SHAPES.find((s) => s.id === x.shape)!.tier === x.tier));
+
+// Voting on tomorrow's place.
+{
+  const vs = memStore();
+  const t0 = EPOCH + 9 * 86_400_000 + 3_600_000; // day 10
+  const sq: Stroke[] = [[[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9], [0.1, 0.1]]];
+  const before = await dayState(vs, t0, 10, 'p1', 'p1');
+  const opts = before.vote?.options ?? [];
+  check('tomorrow has a ballot of 3 places of its tier', opts.length === 3 && opts.every((o) => SHAPES.find((s) => s.id === o.id)!.tier === tierOf(11)));
+  check('with no votes the first place is the fixed schedule', opts[0]?.id === shapeForDay(11).id);
+  check('vote needs a play today first', !(await vote(vs, t0, 'p1', { shape: opts[2]!.id })).ok);
+  await submit(vs, t0, 'p1', 'p1', { day: 10, strokes: sq, ms: 1 });
+  await submit(vs, t0, 'p2', 'p2', { day: 10, strokes: sq, ms: 1 });
+  check('vote for a place off the ballot is refused', !(await vote(vs, t0, 'p1', { shape: 'not-a-place' })).ok);
+  check('logged-out vote is refused', !(await vote(vs, t0, null, { shape: opts[2]!.id })).ok);
+  const v1 = await vote(vs, t0, 'p1', { shape: opts[2]!.id });
+  const v1b = await vote(vs, t0, 'p1', { shape: opts[1]!.id });
+  check('one vote per player: a second vote keeps the first', v1.ok && v1b.ok && v1b.vote.total === 1 && v1b.vote.yours === opts[2]!.id);
+  // the night passes: the most-voted place becomes the day's place, and stays it
+  const t1 = t0 + 86_400_000;
+  const d11 = await dayState(vs, t1, 11, 'p3', 'p3');
+  check('the most-voted place is the next day', d11.shape.id === opts[2]!.id);
+  const recap = (await recapText(vs, 11)) ?? '';
+  check('the recap says the players picked the place', recap.includes(`${opts[2]!.name}, was picked by the players: 1 of 1 vote.`), recap.split('\n').pop());
+  await vote(vs, t0, 'p2', { shape: opts[1]!.id }); // a vote counted after the day is locked changes nothing
+  await vote(vs, t0, 'p1', { shape: opts[1]!.id });
+  check('a locked day does not change', (await places(vs, 11)).of(11).id === opts[2]!.id);
+  check('a voted place is not on the next same-tier ballot', tierOf(16) === tierOf(11) && (await places(vs, 11)).ballot(16).every((s) => s.id !== opts[2]!.id));
+  check('days before voting keep the fixed schedule', VOTE_FROM > 1 && (await places(vs, 11)).of(VOTE_FROM - 1).id === shapeForDay(VOTE_FROM - 1).id);
+  // with no votes at all, every day follows the fixed schedule
+  const quiet = memStore();
+  const pq = await places(quiet, 40);
+  check('no votes: 40 days follow the fixed schedule', Array.from({ length: 40 }, (_, i) => i + 1).every((d) => pq.of(d).id === shapeForDay(d).id));
+}
 
 {
   const ring = (cx: number, cy: number, r: number, n = 40): Stroke => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos((i / n) * 2 * Math.PI), cy + r * Math.sin((i / n) * 2 * Math.PI)] as [number, number]);

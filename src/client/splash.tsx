@@ -118,7 +118,7 @@ export const Splash = () => {
           <p className="text-[13px] text-muted leading-snug">
             {s
               ? s.you
-                ? `You matched ${s.you.score}%. See how everyone else drew it.`
+                ? `You matched ${s.you.score}%. ${s.vote && !s.vote.yours ? "See how everyone drew it, then pick tomorrow's place." : 'See how everyone else drew it.'}`
                 : `30 seconds, one try. Then see how all of Reddit drew it. Par is ${s.par}%.`
               : 'One shape a day. 30 seconds. Then see how everyone drew it.'}
           </p>

@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { context, reddit, redis } from '@devvit/web/server';
-import type { ArchiveResponse, ErrorResponse, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse } from '../../shared/api';
+import type { ArchiveResponse, ErrorResponse, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse, VoteResponse } from '../../shared/api';
 import { dayOf } from '../../shared/days';
-import { archive, dayState, gallery, shareText, submit, tryOnly, validDay } from '../core/game';
+import { archive, dayState, gallery, shareText, submit, tryOnly, validDay, vote } from '../core/game';
 import { store } from '../core/store';
 
 export const api = new Hono();
@@ -57,6 +57,19 @@ api.post('/try', async (c) => {
   const r = await tryOnly(store, Date.now(), body);
   if (!r.ok) return c.json<ErrorResponse>({ status: 'error', message: r.message }, r.status as 400);
   return c.json<SubmitResponse>({ type: 'submit', state: r.state });
+});
+
+api.post('/vote', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const { userId } = await who();
+  try {
+    const r = await vote(store, Date.now(), userId, body);
+    if (!r.ok) return c.json<ErrorResponse>({ status: 'error', message: r.message }, r.status as 400);
+    return c.json<VoteResponse>({ type: 'vote', vote: r.vote, message: r.message });
+  } catch (e) {
+    console.error('vote', e);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Could not save your vote. Try again.' }, 500);
+  }
 });
 
 api.get('/gallery', async (c) => {

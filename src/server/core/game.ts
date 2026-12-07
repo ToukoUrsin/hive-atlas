@@ -5,8 +5,8 @@ import {
   CELLS, EMOJI_KEY, GRID, boxMask, decodeStrokes, drawingMask, emojiCompare, encodeStrokes, fromB64, hiveMask,
   normalize, ovalMask, scoreOf, shapeMask, toB64, type ShapeDef, type Stroke,
 } from '../../shared/geo';
-import { dayOf, labelOf, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
-import type { ArchiveItem, DayState, GalleryItem, Reveal, ShapeInfo } from '../../shared/api';
+import { dayOf, labelOf, makeBallot, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
+import type { ArchiveItem, DayState, GalleryItem, Reveal, ShapeInfo, VoteState } from '../../shared/api';
 
 export interface Store {
   get(key: string): Promise<string | undefined | null>;
@@ -29,8 +29,83 @@ export interface Store {
 export const SHAPES = (shapesJson as unknown as { shapes: ShapeDef[] }).shapes;
 const byId = new Map(SHAPES.map((s) => [s.id, s]));
 const scheduleId = makeSchedule(SHAPES);
+/** The fixed schedule's shape for a day (with no votes, the first place on that day's ballot). */
 export function shapeForDay(day: number): ShapeDef {
   return byId.get(scheduleId(day))!;
+}
+
+/** From this day on, players pick the place: on the day before, everyone who played votes among three places. */
+export const VOTE_FROM = 8;
+/** a place is not on the ballot again within this many days */
+const RECENT = 21;
+const ballotOf = makeBallot(SHAPES);
+
+export type Places = {
+  /** the place of a day up to today */
+  of(day: number): ShapeDef;
+  /** the ballot for a day, from the places of the days before it */
+  ballot(day: number): ShapeDef[];
+};
+
+/** The places of every day up to today. Days before VOTE_FROM follow the fixed schedule. A later day is locked once,
+ *  the first time it is needed on that day: the place on its ballot with the most votes, the first one on a tie or with no votes. */
+export async function places(st: Store, today: number): Promise<Places> {
+  const locked = new Map<number, string>();
+  const used = (day: number) => {
+    const u = new Set<string>();
+    for (let d = Math.max(1, day - RECENT); d < day; d++) u.add(d < VOTE_FROM ? scheduleId(d) : (locked.get(d) ?? scheduleId(d)));
+    return u;
+  };
+  const ballot = (day: number) => ballotOf(day, used(day));
+  if (today >= VOTE_FROM) {
+    for (const [k, v] of Object.entries(await st.hGetAll('place'))) if (byId.has(v)) locked.set(Number(k), v);
+    for (let d = VOTE_FROM; d <= today; d++) {
+      if (locked.has(d)) continue;
+      const options = ballot(d);
+      const votes = await st.hGetAll(`v:${d}:n`);
+      let best = options[0]!;
+      for (const o of options) if (Number(votes[o] ?? 0) > Number(votes[best] ?? 0)) best = o;
+      await st.hSetNX('place', String(d), best);
+      const got = await st.hGet('place', String(d));
+      locked.set(d, got && byId.has(got) ? got : best);
+    }
+  }
+  return {
+    of: (day) => byId.get(day < VOTE_FROM ? scheduleId(day) : (locked.get(day) ?? scheduleId(day)))!,
+    ballot: (day) => ballot(day).map((id) => byId.get(id)!),
+  };
+}
+
+/** Tomorrow's ballot with its votes so far. */
+export async function voteState(st: Store, today: number, pl: Places, userId: string | null): Promise<VoteState | null> {
+  const day = today + 1;
+  if (day < VOTE_FROM) return null;
+  const options = pl.ballot(day);
+  const [votes, yours] = await Promise.all([
+    st.hGetAll(`v:${day}:n`),
+    userId ? st.hGet(`v:${day}:u`, userId) : Promise.resolve(null),
+  ]);
+  const opts = options.map((s) => ({ id: s.id, name: s.name, kind: s.kind, votes: Number(votes[s.id] ?? 0) }));
+  return { day, weekday: weekdayOf(day), tier: tierOf(day), options: opts, yours: yours ?? null, total: opts.reduce((a, o) => a + o.votes, 0) };
+}
+
+export type VoteResult = { ok: true; vote: VoteState; message: string } | { ok: false; status: number; message: string };
+/** One vote per player per day, for tomorrow's place, after playing today's. */
+export async function vote(st: Store, now: number, userId: string | null, raw: unknown): Promise<VoteResult> {
+  const today = dayOf(now);
+  if (!userId) return { ok: false, status: 401, message: 'Log in to vote.' };
+  if (today + 1 < VOTE_FROM) return { ok: false, status: 400, message: 'Voting has not started yet.' };
+  if (!(await st.hGet(`d:${today}:u`, userId))) return { ok: false, status: 403, message: "Draw today's place first, then pick tomorrow's." };
+  const pick = asBody(raw).shape;
+  const pl = await places(st, today);
+  const day = today + 1;
+  const hit = pl.ballot(day).find((s) => s.id === pick);
+  if (!hit) return { ok: false, status: 400, message: "That place is not on tomorrow's ballot." };
+  const fresh = (await st.hSetNX(`v:${day}:u`, userId, hit.id)) === 1;
+  if (fresh) await st.hIncrBy(`v:${day}:n`, hit.id, 1);
+  const vs = (await voteState(st, today, pl, userId))!;
+  const mine = vs.options.find((o) => o.id === vs.yours);
+  return { ok: true, vote: vs, message: fresh ? `You voted for ${hit.name}.` : `You already voted for ${mine?.name ?? 'a place'}.` };
 }
 
 const maskCache = new Map<string, Uint8Array>();
@@ -166,7 +241,8 @@ async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null
 
 export async function dayState(st: Store, now: number, day: number, userId: string | null, username: string | null): Promise<DayState> {
   const today = dayOf(now);
-  const s = shapeForDay(day);
+  const pl = await places(st, today);
+  const s = pl.of(day);
   const [playRaw, user, playersRaw] = await Promise.all([
     userId ? st.hGet(`d:${day}:u`, userId) : Promise.resolve(null),
     userId ? getUser(st, userId) : Promise.resolve(null),
@@ -175,7 +251,7 @@ export async function dayState(st: Store, now: number, day: number, userId: stri
   const you = playRaw ? (JSON.parse(playRaw) as PlayRec) : null;
   let yesterday: DayState['yesterday'] = null;
   if (day === today && today > 1) {
-    const ys = shapeForDay(today - 1);
+    const ys = pl.of(today - 1);
     const yn = Number((await st.get(`d:${today - 1}:n`)) ?? 0);
     if (yn > 0) {
       const yc = await st.getCounts(`d:${today - 1}:hive`);
@@ -206,12 +282,13 @@ export async function dayState(st: Store, now: number, day: number, userId: stri
     reveal: you ? await reveal(st, day, s, userId, you) : null,
     yesterday,
     msToNext: msUntilNextDay(now),
+    vote: day === today ? await voteState(st, today, pl, userId) : null,
   };
 }
 
 export type SubmitResult = { ok: true; state: DayState; fresh: boolean } | { ok: false; status: number; message: string };
 
-type Body = { day?: unknown; strokes?: unknown; ms?: unknown };
+type Body = { day?: unknown; strokes?: unknown; ms?: unknown; shape?: unknown };
 /** a request body that is not a JSON object (null, a number, a list) reads as an empty one */
 const asBody = (b: unknown): Body => (b && typeof b === 'object' && !Array.isArray(b) ? (b as Body) : {});
 
@@ -227,7 +304,7 @@ export async function submit(st: Store, now: number, userId: string | null, user
   const norm = normalize(strokes);
   const mask = drawingMask(strokes);
   if (!norm || !mask) return { ok: false, status: 400, message: 'That drawing is too small. Fill the frame.' };
-  const s = shapeForDay(day);
+  const s = (await places(st, today)).of(day);
   const score = scoreOf(mask, targetMask(s));
   const ms = typeof body.ms === 'number' && Number.isFinite(body.ms) ? Math.max(0, Math.min(600_000, Math.round(body.ms))) : 0;
   const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now, v: SCORE_V };
@@ -268,7 +345,7 @@ export async function tryOnly(st: Store, now: number, raw: unknown): Promise<Sub
   const norm = normalize(strokes);
   const mask = drawingMask(strokes);
   if (!norm || !mask) return { ok: false, status: 400, message: 'That drawing is too small. Fill the frame.' };
-  const s = shapeForDay(day);
+  const s = (await places(st, today)).of(day);
   const rec: PlayRec = { s: scoreOf(mask, targetMask(s)), k: toB64(encodeStrokes(norm)), n: 'you', t: 0, at: now };
   const state = await dayState(st, now, day, null, null);
   state.you = { score: rec.s, strokes: rec.k, ms: 0 };
@@ -290,16 +367,17 @@ export async function gallery(st: Store, day: number, userId: string | null): Pr
 export async function archive(st: Store, now: number, userId: string | null): Promise<ArchiveItem[]> {
   const today = dayOf(now);
   const days = Array.from({ length: today }, (_, i) => today - i);
+  const pl = await places(st, today);
   const items = await Promise.all(days.map(async (day) => {
     const [n, mine] = await Promise.all([st.get(`d:${day}:n`), userId ? st.hGet(`d:${day}:u`, userId) : Promise.resolve(null)]);
-    const s = shapeForDay(day);
+    const s = pl.of(day);
     return { day, label: labelOf(day), tier: tierOf(day), name: s.name, players: Number(n ?? 0), yourScore: mine ? (JSON.parse(mine) as PlayRec).s : null };
   }));
   return items;
 }
 
 export function shareText(day: number, state: DayState): string {
-  const s = shapeForDay(day);
+  const s = byId.get(state.shape.id)!;
   const you = state.you!;
   const mask = drawingMask(decodeStrokes(fromB64(you.strokes)), true) ?? new Uint8Array(CELLS);
   const streak = state.streak > 1 && day === state.today ? ` · ${state.streak}-day streak` : '';
@@ -319,8 +397,10 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
   const prev = day - 1;
   if (prev < 1) return null;
   const n = Number((await st.get(`d:${prev}:n`)) ?? 0);
-  if (!n) return null;
-  const s = shapeForDay(prev);
+  const pl = await places(st, day);
+  const picked = await pickedLine(st, day, pl);
+  if (!n) return picked ? picked.join('\n') : null;
+  const s = pl.of(prev);
   const [counts, topRaw] = await Promise.all([
     st.getCounts(`d:${prev}:hive`),
     st.zRange(`d:${prev}:lb`, 0, 2, { by: 'rank', reverse: true }),
@@ -344,17 +424,30 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
     `The hive's drawing matches the real outline ${hs}% (par ${p.par}%).`,
     '',
     ...(top.length ? ['Best drawings:', '', ...top.map((t) => t + '  '), ''] : []),
-    "Today's shape is in the post above: 30 seconds, one try.",
+    ...(picked ?? ["Today's shape is in the post above: 30 seconds, one try."]),
   ].join('\n');
+}
+
+/** How today's place was chosen, for the recap. */
+async function pickedLine(st: Store, day: number, pl: Places): Promise<string[] | null> {
+  if (day < VOTE_FROM) return null;
+  const votes = await st.hGetAll(`v:${day}:n`);
+  const total = Object.values(votes).reduce((a, v) => a + Number(v), 0);
+  const s = pl.of(day);
+  const tail = "Draw it in the post above (30 seconds, one try), then vote for tomorrow's place.";
+  if (!total) return [`Today's place, ${s.name}, is the schedule's pick: nobody voted yesterday. ${tail}`];
+  const n = Number(votes[s.id] ?? 0);
+  return [`Today's place, ${s.name}, was picked by the players: ${n} of ${total} ${total === 1 ? 'vote' : 'votes'}. ${tail}`];
 }
 
 /** Re-score plays stored before the current scoring (v1: area only) from their saved strokes. Idempotent. */
 export async function rescoreAll(st: Store, now: number): Promise<number> {
   const today = dayOf(now);
+  const pl = await places(st, today);
   let n = 0;
   for (let day = 1; day <= today; day++) {
     const all = await st.hGetAll(`d:${day}:u`);
-    const t = targetMask(shapeForDay(day));
+    const t = targetMask(pl.of(day));
     for (const [uid, raw] of Object.entries(all)) {
       const rec = JSON.parse(raw) as PlayRec;
       if (rec.v === SCORE_V) continue;

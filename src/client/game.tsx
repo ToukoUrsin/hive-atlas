@@ -4,7 +4,7 @@ import './index.css';
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
-import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse } from '../shared/api';
+import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse, VoteResponse } from '../shared/api';
 import { TIER_NAMES, TIME_LIMIT_MS, tierOf, weekdayOf } from '../shared/days';
 import { MIN_FILL, drawingMask, fillOf, normalize, scoreParts, shapeMask, type Pt, type ShapeDef, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
@@ -443,6 +443,8 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
         </p>
       )}
 
+      {isToday && s.vote && <VoteCard s={s} onState={onState} />}
+
       {gallery && (
         <section ref={galleryRef} className="mx-4 mt-3 rounded-2xl bg-card ring-1 ring-line p-4 scroll-mt-3">
           <h2 className="font-display text-[18px] font-semibold">How others drew {s.shape.name}</h2>
@@ -495,6 +497,82 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
         )}
       </section>
     </div>
+  );
+}
+
+function VoteCard({ s, onState }: { s: DayState; onState: (s: DayState) => void }) {
+  const v = s.vote!;
+  const [busy, setBusy] = useState<string | null>(null);
+  const voted = !!v.yours;
+  const cast = async (id: string) => {
+    if (busy || voted) return;
+    setBusy(id);
+    try {
+      const res = await postJSON<VoteResponse>('/api/vote', { shape: id });
+      toast(res.message);
+      onState({ ...s, vote: res.vote });
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const lead = Math.max(...v.options.map((o) => o.votes));
+  return (
+    <section className="mx-4 mt-3 rounded-2xl bg-card ring-1 ring-line p-4 rise" style={{ animationDelay: '1.4s' }}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-[20px] font-semibold">Pick tomorrow's place</h2>
+        {voted && (
+          <div className="text-[13px] text-muted shrink-0">
+            {v.total} {v.total === 1 ? 'vote' : 'votes'}
+          </div>
+        )}
+      </div>
+      <p className="text-[13px] text-muted mt-1">
+        {v.weekday} is {TIER_NAMES[v.tier as 1 | 2 | 3].toLowerCase()}. At midnight UTC the app posts the place with the most votes.
+      </p>
+      <div className="mt-3 grid gap-2">
+        {v.options.map((o) => {
+          const pct = v.total ? Math.round((o.votes / v.total) * 100) : 0;
+          const mine = v.yours === o.id;
+          return (
+            <button
+              key={o.id}
+              disabled={voted || !s.loggedIn || !!busy}
+              onClick={() => cast(o.id)}
+              className={`relative h-12 rounded-xl overflow-hidden px-4 flex items-center justify-between text-left ring-1 ${mine ? 'ring-coral ring-2' : 'ring-line'} ${voted || !s.loggedIn ? 'cursor-default' : 'active:scale-[0.99]'}`}
+            >
+              {voted && <span className="absolute inset-y-0 left-0 bg-honey/30" style={{ width: `${pct}%` }} />}
+              <span className="relative text-[15px] font-medium">
+                {o.name}
+                <span className="text-[12px] text-muted font-normal ml-2">{o.kind}</span>
+              </span>
+              <span className="relative text-[13px] tabular-nums">
+                {voted ? (
+                  <>
+                    {o.votes > 0 && o.votes === lead && <span className="text-muted mr-2">leading</span>}
+                    <b>{pct}%</b>
+                  </>
+                ) : busy === o.id ? (
+                  'Voting…'
+                ) : s.loggedIn ? (
+                  <span className="rounded-full bg-ink text-paper px-3 py-1 text-[12px] font-semibold">Vote</span>
+                ) : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-[12px] text-muted mt-2">
+        {voted
+          ? `Your pick: ${v.options.find((o) => o.id === v.yours)?.name ?? '?'}. One vote a day; a tie goes to the place listed first.`
+          : s.loggedIn
+            ? 'One vote a day. You see the count after you vote.'
+            : import.meta.env.VITE_PREVIEW === '1'
+              ? 'Saved drawings can vote.'
+              : 'Log in to Reddit to vote.'}
+      </p>
+    </section>
   );
 }
 
