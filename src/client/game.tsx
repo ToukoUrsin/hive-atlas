@@ -135,6 +135,19 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   const guide = fit.w > 0 && (fit.w - gw > 6 || fit.h - gh > 6);
   const fill = useMemo(() => fillOf(framed), [framed]);
   const valid = !!normalize(framed) && fill >= MIN_FILL;
+  // a drawing far smaller than the frame gets its own hint, not "close your outline"
+  const span = useMemo(() => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const k of framed)
+      for (const [x, y] of k) {
+        if (x < x0) x0 = x;
+        if (y < y0) y0 = y;
+        if (x > x1) x1 = x;
+        if (y > y1) y1 = y;
+      }
+    return x1 >= x0 ? Math.max(x1 - x0, y1 - y0) : 0;
+  }, [framed]);
+  const tooSmall = !valid && strokes.length > 0 && span < 0.4;
   const sent = useRef(false);
   useEffect(() => {
     if (!busy) sent.current = false;
@@ -160,19 +173,24 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
       const cur = live.current;
       const all = cur && cur.length > 1 ? [...strokes, cur.slice()] : strokes;
       const allFramed = toFrame(all);
-      if (normalize(allFramed)) {
+      const ok = !!normalize(allFramed) && fillOf(allFramed) >= MIN_FILL;
+      if (ok) {
         live.current = null;
         // time is up: whatever is on the pad is the try (an open line is closed with a straight edge)
-        const ok = fillOf(allFramed) >= MIN_FILL;
-        if (!ok || all !== strokes) toast("Time's up. Your drawing was scored as it is.");
+        if (all !== strokes) toast("Time's up. Your drawing was scored as it is.");
         sent.current = true;
         if (all !== strokes) setStrokes(all);
         onDone(allFramed, TIME_LIMIT);
       } else {
-        // nothing drawn, so nothing was revealed: the clock starts again at the next touch
+        // nothing scorable drawn, so nothing was revealed: the clock starts again at the next touch
+        live.current = null;
         setStrokes([]);
         setStarted(null);
-        toast("Time's up with nothing on the pad. The clock restarts when you draw.");
+        toast(
+          all.length
+            ? "Time's up, but the drawing was too small or thin to score. Draw the outline bigger, filling the frame. The clock restarts when you draw."
+            : "Time's up with nothing on the pad. The clock restarts when you draw."
+        );
       }
     };
   });
@@ -232,7 +250,11 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
         </div>
       </div>
       {strokes.length > 0 && !valid && !busy && (
-        <div className="px-4 pb-2 text-center text-[13px] text-muted shrink-0">Close your outline to finish early. At 0 s the pad is scored as it is, open or not.</div>
+        <div className={`px-4 pb-2 text-center text-[13px] shrink-0 ${tooSmall ? 'text-coral' : 'text-muted'}`}>
+          {tooSmall
+            ? `Too small to score. Draw it bigger${guide ? ', filling the dashed frame' : ''}.`
+            : 'Close your outline to finish early. At 0 s the pad is scored as it is, open or not.'}
+        </div>
       )}
       <div className="flex gap-2 px-4 pb-4 shrink-0">
         <button
