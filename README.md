@@ -2,7 +2,7 @@
 
 **Draw a country from memory. Then see how all of Reddit drew it.**
 
-Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (49 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every player's drawing of that shape stacked into one heat map. A dashed line marks where at least half of the players drew: the crowd's own map of the shape. Then you vote for tomorrow's place among three; at midnight the app posts the winner.
+Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (109 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every player's drawing of that shape stacked into one heat map. A dashed line marks where at least half of the players drew: the crowd's own map of the shape. Then you vote for tomorrow's place among three; at midnight the app posts the winner.
 
 - Reddit game (test subreddit r/hive_atlas_dev, devvit-dev-bot installed): https://www.reddit.com/r/hive_atlas_dev/comments/1yeol98/hive_atlas_7_draw_italy_from_memory/ (the post in the video)
 - App listing: https://developers.reddit.com/apps/hive-atlas
@@ -30,9 +30,9 @@ Your drawing and the real shape are both fitted to the frame (so size and positi
 
 The match score is the mean of the two, 0-100%. Area alone forgives a blob; the outline half rewards getting the coastline, peninsulas and bays in the right place.
 
-Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are drawn on every shape through the same path as a player's drawing: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two, so a plain oval drawn on the pad scores exactly par. Across the 49 shapes par ranges from 17% (Japan) to 75% (Germany), median 42%. For example Italy: oval 32%, so par 32%; Canada: the oval gets 59% on area but only 23% on outline, so par 41%; Germany, which is nearly round, has par 75%. A scribble, a zigzag or a page of parallel lines does not beat par on 40 of the 49 shapes (see Limits for the rest). A score within 5 points of par shows as "on par"; beating par by more than that means your drawing carries real information about the shape.
+Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are drawn on every shape through the same path as a player's drawing: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two, so a plain oval drawn on the pad scores exactly par. Across the 109 shapes par ranges from 17% (Japan) to 75% (Germany), median 47%. For example Italy: oval 32%, so par 32%; Canada: the oval gets 59% on area but only 23% on outline, so par 41%; Germany, which is nearly round, has par 75%. A scribble, a zigzag or a page of parallel lines does not beat par on 100 of the 109 shapes (see Limits for the rest). A score within 5 points of par shows as "on par"; beating par by more than that means your drawing carries real information about the shape.
 
-A tracing of the true outline scores 96-100% (holes such as Lesotho inside South Africa are filled in by an outline drawing, and the grid blurs a few cells of coast).
+A tracing of the true outline scores 95-100% (holes such as Lesotho inside South Africa are filled in by an outline drawing, and the grid blurs a few cells of coast).
 
 The hive score is a majority vote: the cells that at least half of the players drew, scored against the real shape the same way.
 
@@ -43,7 +43,7 @@ npm ci
 npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 ```
 
-`numbers.json` in this repo was measured on commit `b35b286` (2026-12-07); all 85 checks pass.
+`numbers.json` in this repo was measured on commit `af0229e` (2026-12-07); all 85 checks pass.
 
 | Shape | Tier | Oval | Box | Par | Perfect trace |
 |---|---|---|---|---|---|
@@ -51,11 +51,20 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 | Italy | Easy | 32% | 26% | 32% (oval) | 100% |
 | India | Easy | 35% | 28% | 35% (oval) | 99% |
 | California | Easy | 29% | 39% | 39% (box) | 99% |
+| Lake Michigan * | Easy | 40% | 37% | 40% (oval) | 98% |
 | Madagascar | Easy | 36% | 40% | 40% (box) | 100% |
+| Jamaica * | Easy | 41% | 40% | 41% (oval) | 100% |
+| Saudi Arabia * | Easy | 41% | 37% | 41% (oval) | 100% |
+| Taiwan * | Easy | 42% | 38% | 42% (oval) | 100% |
+| Greenland * | Easy | 43% | 35% | 43% (oval) | 95% |
 | Brazil | Easy | 45% | 33% | 45% (oval) | 100% |
+| Michigan * | Easy | 40% | 45% | 45% (box) | 100% |
 | Texas | Easy | 46% | 38% | 46% (oval) | 99% |
+| New York * | Easy | 42% | 48% | 48% (box) | 100% |
+| Cyprus * | Easy | 49% | 42% | 49% (oval) | 100% |
 | Australia | Easy | 54% | 47% | 54% (oval) | 99% |
 | Iceland | Easy | 56% | 43% | 56% (oval) | 97% |
+| South Korea * | Easy | 60% | 45% | 60% (oval) | 99% |
 | Sri Lanka | Easy | 63% | 50% | 63% (oval) | 100% |
 | Nevada | Easy | 50% | 68% | 68% (box) | 100% |
 | Egypt | Easy | 61% | 72% | 72% (box) | 98% |
@@ -66,36 +75,89 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 | Chile | Medium | 29% | 27% | 29% (oval) | 97% |
 | Mexico | Medium | 32% | 25% | 32% (oval) | 100% |
 | Vietnam | Medium | 32% | 28% | 32% (oval) | 99% |
+| Malaysia * | Medium | 33% | 26% | 33% (oval) | 99% |
+| Myanmar * | Medium | 34% | 26% | 34% (oval) | 100% |
+| Great Salt Lake * | Medium | 35% | 33% | 35% (oval) | 98% |
+| Pakistan * | Medium | 35% | 32% | 35% (oval) | 100% |
 | Sweden | Medium | 32% | 36% | 36% (box) | 100% |
 | Thailand | Medium | 36% | 29% | 36% (oval) | 100% |
+| Nepal * | Medium | 30% | 37% | 37% (box) | 100% |
 | China | Medium | 38% | 34% | 38% (oval) | 100% |
+| Colombia * | Medium | 40% | 33% | 40% (oval) | 100% |
 | Great Britain | Medium | 40% | 36% | 40% (oval) | 97% |
 | Argentina | Medium | 42% | 36% | 42% (oval) | 100% |
+| Virginia * | Medium | 39% | 42% | 42% (box) | 96% |
+| Afghanistan * | Medium | 43% | 40% | 43% (oval) | 100% |
+| Denmark * | Medium | 44% | 38% | 44% (oval) | 98% |
+| Maine * | Medium | 46% | 42% | 46% (oval) | 100% |
 | South Africa | Medium | 46% | 40% | 46% (oval) | 98% |
+| Venezuela * | Medium | 46% | 35% | 46% (oval) | 99% |
+| Belgium * | Medium | 47% | 38% | 47% (oval) | 100% |
 | Louisiana | Medium | 47% | 46% | 47% (oval) | 99% |
 | Spain | Medium | 47% | 42% | 47% (oval) | 100% |
+| Hungary * | Medium | 48% | 40% | 48% (oval) | 100% |
+| Kenya * | Medium | 48% | 41% | 48% (oval) | 100% |
 | Ireland | Medium | 49% | 45% | 49% (oval) | 97% |
+| Minnesota * | Medium | 49% | 47% | 49% (oval) | 100% |
+| North Carolina * | Medium | 48% | 49% | 49% (box) | 98% |
+| Austria * | Medium | 50% | 40% | 50% (oval) | 100% |
 | Finland | Medium | 50% | 41% | 50% (oval) | 100% |
 | Portugal | Medium | 50% | 45% | 50% (oval) | 98% |
 | Lake Victoria | Medium | 51% | 39% | 51% (oval) | 97% |
+| Panama * | Medium | 51% | 44% | 51% (oval) | 98% |
+| Bolivia * | Medium | 52% | 44% | 52% (oval) | 100% |
+| Tanzania * | Medium | 52% | 50% | 52% (oval) | 100% |
 | France | Medium | 54% | 41% | 54% (oval) | 99% |
+| Ethiopia * | Medium | 55% | 38% | 55% (oval) | 100% |
+| Nigeria * | Medium | 55% | 50% | 55% (oval) | 100% |
+| Switzerland * | Medium | 55% | 41% | 55% (oval) | 100% |
+| Bulgaria * | Medium | 56% | 52% | 56% (oval) | 100% |
+| Ecuador * | Medium | 57% | 39% | 57% (oval) | 99% |
+| Cambodia * | Medium | 59% | 50% | 59% (oval) | 100% |
+| Czechia * | Medium | 59% | 43% | 59% (oval) | 100% |
+| Romania * | Medium | 60% | 46% | 60% (oval) | 100% |
+| Wisconsin * | Medium | 60% | 48% | 60% (oval) | 100% |
 | Idaho | Medium | 40% | 61% | 61% (box) | 100% |
 | Oklahoma | Medium | 45% | 62% | 62% (box) | 100% |
+| Oregon * | Medium | 58% | 66% | 66% (box) | 100% |
+| Washington * | Medium | 69% | 70% | 70% (box) | 95% |
 | Turkey | Medium | 71% | 52% | 71% (oval) | 100% |
 | Philippines | Hard | 19% | 21% | 21% (box) | 99% |
 | Indonesia | Hard | 21% | 22% | 22% (box) | 100% |
 | Norway | Hard | 15% | 23% | 23% (box) | 96% |
 | Croatia | Hard | 31% | 23% | 31% (oval) | 100% |
 | Greece | Hard | 32% | 28% | 32% (oval) | 98% |
+| Lake Titicaca * | Hard | 34% | 28% | 34% (oval) | 100% |
+| Georgia * | Hard | 37% | 34% | 37% (oval) | 100% |
 | Maryland | Hard | 33% | 37% | 37% (box) | 99% |
+| Namibia * | Hard | 39% | 38% | 39% (oval) | 99% |
 | Peru | Hard | 40% | 36% | 40% (oval) | 100% |
 | Canada | Hard | 41% | 36% | 41% (oval) | 99% |
+| Nicaragua * | Hard | 42% | 39% | 42% (oval) | 100% |
 | Lake Superior | Hard | 43% | 37% | 43% (oval) | 96% |
+| DR Congo * | Hard | 45% | 41% | 45% (oval) | 100% |
+| Paraguay * | Hard | 42% | 45% | 45% (box) | 100% |
 | Massachusetts | Hard | 46% | 38% | 46% (oval) | 100% |
+| Zambia * | Hard | 44% | 46% | 46% (box) | 100% |
 | Mongolia | Hard | 48% | 37% | 48% (oval) | 100% |
+| New Jersey * | Hard | 49% | 39% | 49% (oval) | 100% |
+| Kentucky * | Hard | 51% | 41% | 51% (oval) | 100% |
+| Latvia * | Hard | 51% | 43% | 51% (oval) | 100% |
+| Slovakia * | Hard | 51% | 44% | 51% (oval) | 100% |
+| Guatemala * | Hard | 52% | 45% | 52% (oval) | 100% |
+| Lake Ladoga * | Hard | 53% | 37% | 53% (oval) | 100% |
+| Angola * | Hard | 55% | 53% | 55% (oval) | 100% |
 | Ukraine | Hard | 55% | 41% | 55% (oval) | 98% |
+| Honduras * | Hard | 56% | 39% | 56% (oval) | 100% |
+| Kazakhstan * | Hard | 56% | 39% | 56% (oval) | 100% |
+| Belarus * | Hard | 57% | 44% | 57% (oval) | 100% |
+| Estonia * | Hard | 60% | 48% | 60% (oval) | 100% |
+| Lithuania * | Hard | 61% | 52% | 61% (oval) | 100% |
+| Uruguay * | Hard | 62% | 50% | 62% (oval) | 100% |
 | Poland | Hard | 63% | 53% | 63% (oval) | 100% |
 | Germany | Hard | 75% | 52% | 75% (oval) | 99% |
+
+\* added on 2026-12-07 (60 places). They are scheduled after the first 49, so days 1-8 keep their shapes. Of 79 candidates, the 19 where a scribble, zigzag or hatching beat par were left out.
 
 ## Architecture
 
@@ -119,7 +181,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 
 - Fitting to the bounding box forgives size and position. Proportions are forgiven only up to 1.3x: the drawing's long side fills the frame and its short side is stretched at most 1.3 times as much, so half an outline is not blown up into a whole one (a check in `numbers.json`).
 - A 64 x 64 grid cannot see very small features (thin fjords, tiny islands).
-- Junk can still edge past par by a few points, mostly on archipelagos and thin countries where par itself is low (a tester's random scribble also beat Canada's par by 2): in `numbers.json` a scribble, zigzag or page of parallel lines beats par on 9 of 49 shapes, by up to 11 points (Indonesia). Other lazy shapes can too: a tester's 4-point diamond beat Canada's par by 6.
+- Junk can still edge past par by a few points, mostly on archipelagos and thin countries where par itself is low (a tester's random scribble also beat Canada's par by 2): in `numbers.json` a scribble, zigzag or page of parallel lines beats par on 9 of 109 shapes, by up to 11 points (Indonesia). Other lazy shapes can too: a tester's 4-point diamond beat Canada's par by 6.
 - Until the app is approved for user actions, Reddit posts "Share in comments" from the app account for everyone except the app owner (Devvit playtest behaviour).
 - Streak flair needs the app to have flair permission in the subreddit.
 
