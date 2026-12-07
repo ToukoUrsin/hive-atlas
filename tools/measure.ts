@@ -148,7 +148,7 @@ const junk = SHAPES.map((s) => {
   return { id: s.id, over: worst - par };
 });
 const beat = junk.filter((j) => j.over > 0);
-check('a scribble, a zigzag or a page of parallel lines does not beat par on at least 40 of the shapes (archipelagos and thin countries are the exceptions)', junk.length - beat.length >= 40, `beats par on ${beat.length} of ${junk.length}: ${beat.map((b) => b.id + ' +' + b.over).join(', ')}`);
+check('a scribble, a zigzag or a page of parallel lines does not beat par on at least 90% of the shapes (archipelagos and thin countries are the exceptions)', junk.length - beat.length >= 0.9 * junk.length, `beats par on ${beat.length} of ${junk.length}: ${beat.map((b) => b.id + ' +' + b.over).join(', ')}`);
 
 const pars = perShape.map((r) => r.par).sort((x, y) => x - y);
 const byTier = [1, 2, 3].map((t) => {

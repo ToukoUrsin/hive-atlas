@@ -65,7 +65,72 @@ SHAPES = [
   ("mongolia", "Mongolia", "c", "Mongolia", 3, "country", None),
   ("lake-superior", "Lake Superior", "l", "Lake Superior", 3, "lake", None),
   ("canada", "Canada", "c", "Canada", 3, "country", 0.2),
+  # added 2026-12-07: 60 more places, appended after the first 49 so earlier days keep their shapes.
+  # Of 79 candidates, the 19 where a scribble, zigzag or hatching beat par were left out (tools/measure.ts junk check).
+  ("greenland", "Greenland", "c", "Greenland", 1, "island", None),
+  ("michigan", "Michigan", "s", "Michigan", 1, "US state", 0.2),
+  ("taiwan", "Taiwan", "c", "Taiwan", 1, "island", None),
+  ("jamaica", "Jamaica", "c", "Jamaica", 1, "island", None),
+  ("south-korea", "South Korea", "c", "South Korea", 1, "country", None),
+  ("cyprus", "Cyprus", "c", "Cyprus", 1, "island", None),
+  ("lake-michigan", "Lake Michigan", "l", "Lake Michigan", 1, "lake", None),
+  ("new-york", "New York", "s", "New York", 1, "US state", None),
+  ("saudi-arabia", "Saudi Arabia", "c", "Saudi Arabia", 1, "country", None),
+  ("pakistan", "Pakistan", "c", "Pakistan", 2, "country", None),
+  ("afghanistan", "Afghanistan", "c", "Afghanistan", 2, "country", None),
+  ("nigeria", "Nigeria", "c", "Nigeria", 2, "country", None),
+  ("kenya", "Kenya", "c", "Kenya", 2, "country", None),
+  ("ethiopia", "Ethiopia", "c", "Ethiopia", 2, "country", None),
+  ("tanzania", "Tanzania", "c", "Tanzania", 2, "country", None),
+  ("colombia", "Colombia", "c", "Colombia", 2, "country", None),
+  ("venezuela", "Venezuela", "c", "Venezuela", 2, "country", None),
+  ("bolivia", "Bolivia", "c", "Bolivia", 2, "country", None),
+  ("ecuador", "Ecuador", "c", "Ecuador", 2, "country", 0.5),
+  ("panama", "Panama", "c", "Panama", 2, "country", None),
+  ("cambodia", "Cambodia", "c", "Cambodia", 2, "country", None),
+  ("malaysia", "Malaysia", "c", "Malaysia", 2, "country", 0.3),
+  ("myanmar", "Myanmar", "c", "Myanmar", 2, "country", None),
+  ("nepal", "Nepal", "c", "Nepal", 2, "country", None),
+  ("austria", "Austria", "c", "Austria", 2, "country", None),
+  ("switzerland", "Switzerland", "c", "Switzerland", 2, "country", None),
+  ("belgium", "Belgium", "c", "Belgium", 2, "country", None),
+  ("denmark", "Denmark", "c", "Denmark", 2, "country", 0.15),
+  ("czechia", "Czechia", "c", "Czechia", 2, "country", None),
+  ("hungary", "Hungary", "c", "Hungary", 2, "country", None),
+  ("romania", "Romania", "c", "Romania", 2, "country", None),
+  ("bulgaria", "Bulgaria", "c", "Bulgaria", 2, "country", None),
+  ("virginia", "Virginia", "s", "Virginia", 2, "US state", 0.5),
+  ("north-carolina", "North Carolina", "s", "North Carolina", 2, "US state", None),
+  ("minnesota", "Minnesota", "s", "Minnesota", 2, "US state", None),
+  ("wisconsin", "Wisconsin", "s", "Wisconsin", 2, "US state", None),
+  ("washington", "Washington", "s", "Washington", 2, "US state", None),
+  ("oregon", "Oregon", "s", "Oregon", 2, "US state", None),
+  ("maine", "Maine", "s", "Maine", 2, "US state", None),
+  ("great-salt-lake", "Great Salt Lake", "l", "Great Salt Lake", 2, "lake", None),
+  ("kazakhstan", "Kazakhstan", "c", "Kazakhstan", 3, "country", None),
+  ("namibia", "Namibia", "c", "Namibia", 3, "country", None),
+  ("angola", "Angola", "c", "Angola", 3, "country", None),
+  ("zambia", "Zambia", "c", "Zambia", 3, "country", None),
+  ("dr-congo", "DR Congo", "c", "Dem. Rep. Congo", 3, "country", None),
+  ("uruguay", "Uruguay", "c", "Uruguay", 3, "country", None),
+  ("paraguay", "Paraguay", "c", "Paraguay", 3, "country", None),
+  ("guatemala", "Guatemala", "c", "Guatemala", 3, "country", None),
+  ("nicaragua", "Nicaragua", "c", "Nicaragua", 3, "country", None),
+  ("honduras", "Honduras", "c", "Honduras", 3, "country", None),
+  ("latvia", "Latvia", "c", "Latvia", 3, "country", None),
+  ("lithuania", "Lithuania", "c", "Lithuania", 3, "country", None),
+  ("estonia", "Estonia", "c", "Estonia", 3, "country", 0.3),
+  ("belarus", "Belarus", "c", "Belarus", 3, "country", None),
+  ("slovakia", "Slovakia", "c", "Slovakia", 3, "country", None),
+  ("georgia", "Georgia", "c", "Georgia", 3, "country", None),
+  ("kentucky", "Kentucky", "s", "Kentucky", 3, "US state", None),
+  ("new-jersey", "New Jersey", "s", "New Jersey", 3, "US state", None),
+  ("lake-ladoga", "Lake Ladoga", "l", "Lake Ladoga", 3, "lake", None),
+  ("lake-titicaca", "Lake Titicaca", "l", "Lago Titicaca", 3, "lake", None),
 ]
+
+FIRST = 49  # the shapes before 2026-12-07; later ones are marked "added" and scheduled after them
+ADDED = {s[0] for s in SHAPES[FIRST:]}
 
 def load(path):
     with open(path) as f:
@@ -130,10 +195,13 @@ for sid, name, src, val, tier, kind, keep in SHAPES:
             holes = [ring(r.coords, minx, miny, s) for r in qq.interiors if Polygon(r).area >= 0.002 * big.area]
             npts += len(outer) + sum(len(x) for x in holes)
             parts.append({"outer": outer, "holes": holes})
-    out.append({"id": sid, "name": name, "kind": kind, "tier": tier,
+    rec = {"id": sid, "name": name, "kind": kind, "tier": tier,
                 "w": round(w * s, 4), "h": round(h * s, 4), "parts": parts,
                 "source": {"c": "Natural Earth 1:50m admin-0 countries", "s": "Natural Earth 1:50m admin-1 states", "l": "Natural Earth 1:50m lakes"}[src],
-                "dropped_parts": len(polys) - len(kept)})
+                "dropped_parts": len(polys) - len(kept)}
+    if sid in ADDED:
+        rec["added"] = "2026-12-07"
+    out.append(rec)
     print(f"{sid:14s} tier {tier} parts {len(parts):2d} pts {npts:4d} w {w*s:.2f} h {h*s:.2f} dropped {len(polys)-len(kept)}", file=sys.stderr)
 
 with open(OUT, "w") as f:

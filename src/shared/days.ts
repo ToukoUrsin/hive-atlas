@@ -46,17 +46,24 @@ function mulberry32(seed: number) {
   };
 }
 
-/** Each tier's shapes in a fixed shuffled order. */
-function tierLists(shapes: { id: string; tier: number }[]) {
-  const lists: Record<number, string[]> = { 1: [], 2: [], 3: [] };
-  for (const s of shapes) lists[s.tier]!.push(s.id);
+function shuffled(ids: string[], seed: number): string[] {
+  const rnd = mulberry32(seed);
+  const l = ids.slice();
+  for (let i = l.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [l[i], l[j]] = [l[j]!, l[i]!];
+  }
+  return l;
+}
+
+/** Each tier's shapes in a fixed shuffled order: the first 49 shapes as they were scheduled from day 1,
+ *  then the shapes added on 2026-12-07 in their own shuffled order, so earlier days keep their shapes. */
+function tierLists(shapes: { id: string; tier: number; added?: string }[]) {
+  const lists: Record<number, string[]> = {};
   for (const t of [1, 2, 3]) {
-    const rnd = mulberry32(1000 + t);
-    const l = lists[t]!;
-    for (let i = l.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [l[i], l[j]] = [l[j]!, l[i]!];
-    }
+    const first = shapes.filter((s) => s.tier === t && !s.added).map((s) => s.id);
+    const added = shapes.filter((s) => s.tier === t && s.added).map((s) => s.id);
+    lists[t] = [...shuffled(first, 1000 + t), ...shuffled(added, 2000 + t)];
   }
   return lists;
 }
@@ -70,7 +77,7 @@ function slotOf(day: number): number {
 }
 
 /** Deterministic schedule: day -> shape id. Each tier cycles through its own shuffled list. */
-export function makeSchedule(shapes: { id: string; tier: number }[]) {
+export function makeSchedule(shapes: { id: string; tier: number; added?: string }[]) {
   const lists = tierLists(shapes);
   const cache = new Map<number, string>();
   return (day: number): string => {
@@ -85,7 +92,7 @@ export function makeSchedule(shapes: { id: string; tier: number }[]) {
 
 /** The ballot for a day: up to n shapes of that day's tier, walking its list from the day's slot and
  *  skipping shapes in `used` (recent days). With nothing used, the first one is the fixed schedule's shape. */
-export function makeBallot(shapes: { id: string; tier: number }[]) {
+export function makeBallot(shapes: { id: string; tier: number; added?: string }[]) {
   const lists = tierLists(shapes);
   return (day: number, used: Set<string>, n = 3): string[] => {
     const l = lists[tierOf(day)]!;
