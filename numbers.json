@@ -1,6 +1,6 @@
 {
- "measured_at": "2026-12-07T03:07:03.341Z",
- "commit": "04bfdd2",
+ "measured_at": "2026-12-07T04:14:00.878Z",
+ "commit": "f79f2cc",
  "method": "Drawing fitted to the frame (long side fills it, short side stretched at most 1.3x as much), target stretched to the frame; the region the drawn lines enclose is filled solid; both rasterised on a 64x64 grid and scored 0-100 as the mean of area overlap (intersection over union) and outline match (F0.5 of precision = share of every drawn line within 2 cells of the real edge, and recall = share of the real edge within 2 cells of the drawing's edge). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.",
  "grid": 64,
  "cells": 4096,
@@ -2300,6 +2300,22 @@
   },
   {
    "name": "recap counts only hive drawings and says how many stayed out",
+   "ok": true
+  },
+  {
+   "name": "first touch starts the clock on the server; a second start resumes it",
+   "ok": true
+  },
+  {
+   "name": "the time kept is the server clock, not what the client sends",
+   "ok": true
+  },
+  {
+   "name": "a drawing sent long after the first touch is refused",
+   "ok": true
+  },
+  {
+   "name": "after a try runs out, the next touch starts a fresh 30 s",
    "ok": true
   },
   {
