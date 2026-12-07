@@ -302,6 +302,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
   const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 340, 300);
   const [hiveRef, hiveFit] = useFit<HTMLDivElement>(s.shape.aspect, 300, 260);
   const [showOutline, setShowOutlineRaw] = useState(false);
+  const [outlineReady, setOutlineReady] = useState(false);
   const outlinePick = useRef<boolean | null>(readOutlinePick());
   const setShowOutline = useCallback((f: (v: boolean) => boolean) => {
     setShowOutlineRaw((v) => {
@@ -344,7 +345,10 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
 
   useEffect(() => {
     // the outline fades in once, unless you chose to hide it before
-    const t = setTimeout(() => setShowOutlineRaw(outlinePick.current ?? true), 2600);
+    const t = setTimeout(() => {
+      setShowOutlineRaw(outlinePick.current ?? true);
+      setOutlineReady(true);
+    }, 2600);
     return () => clearTimeout(t);
   }, []);
 
@@ -451,7 +455,10 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
           <Hive w={hiveFit.w} h={hiveFit.h} hive={r.hive} players={r.hivePlayers} outline={r.outline} showOutline={showOutline} />
         </div>
         <div className={`flex items-center justify-between mt-3 ${r.hivePlayers === 0 ? 'hidden' : ''}`}>
-          <button className="text-[13px] font-medium underline underline-offset-4 decoration-line" onClick={() => setShowOutline((v) => !v)}>
+          <button
+            className={`text-[13px] font-medium underline underline-offset-4 decoration-line transition-opacity ${outlineReady ? '' : 'opacity-0 pointer-events-none'}`}
+            onClick={() => setShowOutline((v) => !v)}
+          >
             {showOutline ? 'Hide' : 'Show'} the real outline
           </button>
           <div className="text-[13px]">
@@ -573,7 +580,8 @@ function VoteCard({ s, onState }: { s: DayState; onState: (s: DayState) => void 
     setBusy(id);
     try {
       const res = await postJSON<VoteResponse>('/api/vote', { shape: id });
-      toast(res.message);
+      // the ring and the percentages already show a counted vote; a toast would cover the hive row
+      if (res.vote.yours !== id) toast(res.message);
       onState({ ...s, vote: res.vote });
     } catch (e) {
       toast((e as Error).message);
