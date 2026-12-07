@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { requestExpandedMode } from '@devvit/web/client';
 import type { DayState } from '../shared/api';
 import { TIER_NAMES } from '../shared/days';
-import { closedPath, decodeCounts, paintHive, strokesFromB64, strokesPath } from './lib/draw';
+import { closedPath, decodeCounts, majorityPath, paintHive, strokesFromB64, strokesPath } from './lib/draw';
 
 /** art box for the feed card: as large as the card allows, in the shape's proportions */
 function artSize(aspect: number): [number, number] {
@@ -23,7 +23,16 @@ function MiniHive({ hive, players, aspect }: { hive: string; players: number; as
     if (ref.current) paintHive(ref.current, decodeCounts(hive), players);
   }, [hive, players]);
   const [w, h] = artSize(aspect);
-  return <canvas ref={ref} style={{ width: w, height: h, filter: 'blur(1px)' }} />;
+  // the grid is coarse: blur it in proportion to its size (as the in-game hive does) and draw where most players agree
+  const crowd = majorityPath(decodeCounts(hive), players, w, h);
+  return (
+    <div className="relative" style={{ width: w, height: h }}>
+      <canvas ref={ref} className="absolute inset-0" style={{ width: w, height: h, filter: `blur(${Math.max(1, (w / 64) * 0.5).toFixed(1)}px)` }} />
+      <svg width={w} height={h} className="absolute inset-0">
+        <path d={crowd} fill="none" style={{ stroke: 'var(--color-ink)' }} strokeOpacity={0.7} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="6 5" />
+      </svg>
+    </div>
+  );
 }
 
 function Mine({ b64, aspect }: { b64: string; aspect: number }) {
