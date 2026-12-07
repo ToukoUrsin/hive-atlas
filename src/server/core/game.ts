@@ -7,6 +7,7 @@ import {
 } from '../../shared/geo';
 import { NEAR_PAR, TIME_LIMIT_MS, dayOf, labelOf, makeBallot, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
 import type { ArchiveItem, DayState, GalleryItem, Reveal, ShapeInfo, VoteState } from '../../shared/api';
+import { NO_START } from '../../shared/api';
 
 export interface Store {
   get(key: string): Promise<string | undefined | null>;
@@ -346,7 +347,11 @@ export async function submit(st: Store, now: number, userId: string | null, user
   if (played !== null && played > TIME_LIMIT_MS + START_GRACE_MS && !(await st.hGet(`d:${day}:u`, userId))) {
     return { ok: false, status: 409, message: 'Time ran out on this try: it is more than 30 seconds since your first touch.' };
   }
-  // no start on record (the start call never arrived): the server cannot vouch for a shorter time, so it keeps the full 30 s
+  // no start on record (the start call never arrived): start the clock now; the client sends the drawing once more
+  if (played === null && !(await st.hGet(`d:${day}:u`, userId))) {
+    await st.hSet(startKey(day), { [userId]: String(now) });
+    return { ok: false, status: 409, message: NO_START };
+  }
   const ms = played !== null && played >= 0 ? Math.min(TIME_LIMIT_MS, played) : TIME_LIMIT_MS;
   const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now, v: SCORE_V };
   // One play per user per day: the first write wins, a double submit returns the stored play.

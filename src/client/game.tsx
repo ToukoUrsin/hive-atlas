@@ -5,6 +5,7 @@ import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, u
 import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
 import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, StartResponse, SubmitResponse, VoteResponse } from '../shared/api';
+import { NO_START } from '../shared/api';
 import { NEAR_PAR, TIER_NAMES, TIME_LIMIT_MS, tierOf, weekdayOf } from '../shared/days';
 import { MIN_FILL, drawingMask, fillOf, normalize, scoreParts, shapeMask, type Pt, type ShapeDef, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
@@ -761,7 +762,10 @@ export const App = () => {
       if (!state || busy) return;
       setBusy(true);
       try {
-        const res = await postJSON<SubmitResponse>(state.loggedIn ? '/api/submit' : '/api/try', { day: state.day, strokes, ms });
+        const url = state.loggedIn ? '/api/submit' : '/api/try';
+        const send = () => postJSON<SubmitResponse>(url, { day: state.day, strokes, ms });
+        // if the start call never reached the server, it starts the clock on this send: send once more
+        const res = await send().catch((e: Error) => (e.message === NO_START ? send() : Promise.reject(e)));
         dropPad(state.day);
         setState(res.state);
         setPhase('result');

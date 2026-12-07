@@ -58,6 +58,9 @@ export type VoteState = {
   yours: string | null;
   total: number;
 };
+/** sent when a drawing arrives before its start call: the server starts the clock then and the client sends the drawing once more */
+export const NO_START = 'The clock had not reached the server yet, so it starts now. Send the drawing again.';
+
 export type VoteResponse = { type: 'vote'; vote: VoteState; message: string };
 
 export type Reveal = {
