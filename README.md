@@ -7,7 +7,7 @@ Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is o
 - Reddit game (test subreddit r/hive_atlas_dev, devvit-dev-bot installed): https://www.reddit.com/r/hive_atlas_dev/comments/1yebljd/hive_atlas_6_draw_canada_from_memory/
 - App listing: https://developers.reddit.com/apps/hive-atlas
 - Web preview (same game logic, no Reddit login, its own small hive): https://hk-redditgameofday2026.fly.dev
-- Video (under 1 minute): (link added at submission). The drawing played in the video is scripted: a crude Italy written as points from memory, not traced from the real outline (`tools/film-drawing.json`), drawn through the browser on the real Reddit post. Its score, 56, is in `numbers.json` (`film_drawing`).
+- Video (under 1 minute): (link added at submission). The drawing played in the video is scripted: a crude Italy written as points from memory, not traced from the real outline (`tools/film-drawing.json`), drawn through the browser on the real Reddit post. Measured offline it scores 56 (`numbers.json`, `film_drawing`); drawn live on post #7 on 7 Dec 2026 it scored 57, the score the video shows. The video's midnight post, pinned recap and shared comment are captures of the real subreddit that day; the drawing segment is the same scripted stroke path re-recorded the same night on a second private test subreddit (r/hive_atlas_take2, a fresh install, so a clean take without Reddit's owner-only "Preview across devices" tip; that take scored 56) and is shown at 1.5x speed.
 
 ## How to play
 
