@@ -7,10 +7,18 @@ import { closedPath, decodeCounts, lerpPath, majorityPath, morphPair, outlinePat
 export function Compare({ w, h, strokes, outline, animate = true, morph = 0 }: { w: number; h: number; strokes: Stroke[]; outline: Outline; animate?: boolean; morph?: number }) {
   const pair = useMemo(() => morphPair(strokes, outline, w, h), [strokes, outline, w, h]);
   const m = pair && morph > 0 ? lerpPath(pair.a, pair.b, morph) : null;
+  const others = useMemo(() => {
+    const main = strokes.reduce<Stroke | null>((best, x) => (!best || x.length > best.length ? x : best), null);
+    return strokes.filter((x) => x !== main);
+  }, [strokes]);
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="block overflow-visible">
       {m ? (
-        <path d={m} fill={`rgba(242,179,61,${(0.16 + 0.2 * morph).toFixed(2)})`} stroke="#e4572e" strokeWidth={3} strokeLinejoin="round" />
+        <>
+          {/* the other strokes (islands) stay, fading, while the main one morphs */}
+          {others.length > 0 && <path d={strokesPath(others, w, h)} fill="none" stroke="#e4572e" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" opacity={1 - morph} />}
+          <path d={m} fill={`rgba(242,179,61,${(0.16 + 0.2 * morph).toFixed(2)})`} stroke="#e4572e" strokeWidth={3} strokeLinejoin="round" />
+        </>
       ) : (
         <>
           <path d={closedPath(strokes, w, h)} fill="rgba(228,87,46,0.16)" fillRule="evenodd" />

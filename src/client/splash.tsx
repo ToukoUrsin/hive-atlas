@@ -89,7 +89,8 @@ export const Splash = () => {
         )}
       </div>
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 px-5 py-2">
-        {s?.yesterday ? (
+        {/* yesterday's hive only once a few drawings stack up: one drawing on a coarse grid reads as a blob */}
+        {s?.yesterday && s.yesterday.players >= 3 ? (
           <>
             <MiniHive hive={s.yesterday.hive} players={s.yesterday.players} aspect={s.yesterday.aspect} />
             <div className="text-[12px] text-muted text-center leading-tight">

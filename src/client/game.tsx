@@ -46,6 +46,23 @@ function dropPad(day: number) {
   }
 }
 
+const OUTLINE_KEY = 'hive-atlas:outline';
+function readOutlinePick(): boolean | null {
+  try {
+    const v = localStorage.getItem(OUTLINE_KEY);
+    return v === null ? null : v === '1';
+  } catch {
+    return null;
+  }
+}
+function saveOutlinePick(v: boolean) {
+  try {
+    localStorage.setItem(OUTLINE_KEY, v ? '1' : '0');
+  } catch {
+    /* ignore */
+  }
+}
+
 /** Views live in the browser history, so Back moves between them instead of leaving the game. */
 type View = { v: 'day'; day: number | null } | { v: 'archive' };
 
@@ -189,7 +206,9 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
                 Draw the outline of <b>{s.shape.name}</b>
               </div>
               <div className="text-[13px] text-muted mt-2 max-w-[260px]">
-                {guide ? 'The dashed frame has the proportions of ' + s.shape.name + '. Size and position do not matter: your drawing is fitted to it.' : 'Size and position do not matter: your drawing is fitted to the frame.'} Lift your finger anytime and keep going. {s.shape.parts > 1 ? 'Islands count.' : 'Mainland only, skip the islands.'} The clock starts when you touch and keeps running.
+                Any size, anywhere{guide ? ' in the dashed frame' : ''}. {s.shape.parts > 1 ? 'Islands count.' : 'Skip the islands.'}
+                <br />
+                The 30 s start at your first touch.
               </div>
               </div>
             </div>
@@ -246,7 +265,16 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
   const strokes = useMemo(() => strokesFromB64(you.strokes), [you.strokes]);
   const [fitRef, fit] = useFit<HTMLDivElement>(s.shape.aspect, 340, 300);
   const [hiveRef, hiveFit] = useFit<HTMLDivElement>(s.shape.aspect, 300, 260);
-  const [showOutline, setShowOutline] = useState(false);
+  const [showOutline, setShowOutlineRaw] = useState(false);
+  const outlinePick = useRef<boolean | null>(readOutlinePick());
+  const setShowOutline = useCallback((f: (v: boolean) => boolean) => {
+    setShowOutlineRaw((v) => {
+      const n = f(v);
+      outlinePick.current = n;
+      saveOutlinePick(n);
+      return n;
+    });
+  }, []);
   const [morph, setMorph] = useState(0);
   const morphing = useRef(false);
   const playMorph = useCallback(() => {
@@ -263,11 +291,6 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
     };
     requestAnimationFrame(step);
   }, []);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setTimeout(playMorph, 3200);
-    return () => clearTimeout(t);
-  }, [playMorph]);
   const [gallery, setGallery] = useState<GalleryResponse | null>(null);
   const galleryRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -284,7 +307,8 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
   const isToday = s.day === s.today;
 
   useEffect(() => {
-    const t = setTimeout(() => setShowOutline(true), 2600);
+    // the outline fades in once, unless you chose to hide it before
+    const t = setTimeout(() => setShowOutlineRaw(outlinePick.current ?? true), 2600);
     return () => clearTimeout(t);
   }, []);
 
@@ -364,7 +388,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12px] text-muted mt-2">
           <span><span className="inline-block w-3 h-[3px] bg-coral align-middle mr-1" />you</span>
           <span><span className="inline-block w-3 h-[2px] bg-ink align-middle mr-1" />{s.shape.name}</span>
-          <button className="ml-1 rounded-full ring-1 ring-line px-2.5 py-0.5 text-ink font-medium" onClick={playMorph}>
+          <button className="ml-1 rounded-full bg-honey/40 ring-1 ring-honey px-3 py-1 text-ink font-semibold" onClick={playMorph}>
             Morph yours into {s.shape.name}
           </button>
         </div>
@@ -378,15 +402,20 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
           </div>
         </div>
         <p className="text-[13px] text-muted mt-1">
-          Every drawing of {s.shape.name} stacked into one map. Darker = more people drew there; the dashed line is where most players agree.
+          Every drawing of {s.shape.name} that beat par, stacked into one map. Darker = more people drew there; the dashed line is where most of them agree.
         </p>
-        {r.players === 0 && (
-          <p className="text-[14px] mt-3">Nobody's drawing of {s.shape.name} is in the hive yet.</p>
+        {!r.inHive && (
+          <p className="text-[13px] mt-2 rounded-lg bg-line/60 px-3 py-2">
+            Yours did not beat par, so it is scored but kept out of the hive. Only drawings better than a plain {s.parKind} shape the map.
+          </p>
         )}
-        <div ref={hiveRef} className={`mt-3 h-[260px] flex items-center justify-center ${r.players === 0 ? 'hidden' : ''}`}>
-          <Hive w={hiveFit.w} h={hiveFit.h} hive={r.hive} players={r.players} outline={r.outline} showOutline={showOutline} />
+        {r.hivePlayers === 0 && (
+          <p className="text-[14px] mt-3">No drawing of {s.shape.name} has beaten par yet, so the hive is empty.</p>
+        )}
+        <div ref={hiveRef} className={`mt-3 h-[260px] flex items-center justify-center ${r.hivePlayers === 0 ? 'hidden' : ''}`}>
+          <Hive w={hiveFit.w} h={hiveFit.h} hive={r.hive} players={r.hivePlayers} outline={r.outline} showOutline={showOutline} />
         </div>
-        <div className={`flex items-center justify-between mt-3 ${r.players === 0 ? 'hidden' : ''}`}>
+        <div className={`flex items-center justify-between mt-3 ${r.hivePlayers === 0 ? 'hidden' : ''}`}>
           <button className="text-[13px] font-medium underline underline-offset-4 decoration-line" onClick={() => setShowOutline((v) => !v)}>
             {showOutline ? 'Hide' : 'Show'} the real outline
           </button>
@@ -593,7 +622,10 @@ function ArchiveScreen({ onPick, onBack }: { onPick: (day: number) => void; onBa
       {err && <p className="px-4 text-coral text-[14px]">{err}</p>}
       {!data && !err && <p className="px-4 text-muted text-[14px] pulse-soft">Loading…</p>}
       <ul className="mx-4 mb-6 rounded-2xl bg-card ring-1 ring-line divide-y divide-line">
-        {data?.items.map((it) => (
+        {data && data.items.filter((it) => it.day !== data.today).length === 0 && (
+          <li className="px-4 py-3 text-[14px] text-muted">No past puzzles yet. Today's is #{data.today}.</li>
+        )}
+        {data?.items.filter((it) => it.day !== data.today).map((it) => (
           <li key={it.day}>
             <button className="w-full flex items-center justify-between px-4 py-3 text-left" onClick={() => onPick(it.day)}>
               <div>

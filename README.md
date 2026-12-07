@@ -2,7 +2,7 @@
 
 **Draw a country from memory. Then see how all of Reddit drew it.**
 
-Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (109 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every player's drawing of that shape stacked into one heat map. A dashed line marks where at least half of the players drew: the crowd's own map of the shape. Then you vote for tomorrow's place among three; at midnight the app posts the winner.
+Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (109 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every drawing that beat par, stacked into one heat map (a drawing no better than a plain oval is still scored, but stays out, so a scribble cannot smear the map). A dashed line marks where at least half of them drew: the crowd's own map of the shape. Then you vote for tomorrow's place among three; at midnight the app posts the winner.
 
 - Reddit game (test subreddit r/hive_atlas_dev, devvit-dev-bot installed): https://www.reddit.com/r/hive_atlas_dev/comments/1yeol98/hive_atlas_7_draw_italy_from_memory/ (the post in the video)
 - App listing: https://developers.reddit.com/apps/hive-atlas
@@ -13,7 +13,7 @@ Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is o
 
 1. Open today's post and tap **Start drawing**.
 2. Draw the outline inside the frame. Lift your finger and keep going whenever you want. The prompt says whether islands count for that shape or only the mainland does. The clock (30 s) starts when you first touch and keeps running through Undo, Clear and a reload. When it runs out, whatever is on the pad is scored (an open line is closed with a straight edge); if the pad is empty then, nothing is scored and the clock waits for your next touch. You see the real outline only after your one scored drawing.
-3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %, split into its area and outline parts. A moment later your drawing morphs into the real shape and back (**Morph yours into ...** replays it).
+3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %, split into its area and outline parts. **Morph yours into ...** turns your line into the real shape and back.
 4. Scroll to **The hive** to see everyone's drawings combined and today's top five. Once there are other players you also see your rank, the score spread and their drawings (**Others' drawings**).
 5. Optional: **Share in comments** posts a 10-wide emoji picture of your drawing against the real shape (🟩 matched, 🟧 drawn off the map, 🟥 missed) and your score as a comment (only when you tap it). **Show streak as flair** puts your daily streak in your user flair (only when you turn it on).
 6. **Pick tomorrow's place**: after your drawing, vote once among three places of tomorrow's difficulty. You see the count after you vote. At 00:00 UTC the place with the most votes becomes the new post (a tie goes to the place listed first; with no votes it is the first one, the fixed schedule's place). A place is not on the ballot again within three weeks.

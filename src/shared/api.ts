@@ -64,6 +64,10 @@ export type Reveal = {
   hive: string;
   hiveScore: number;
   players: number;
+  /** drawings stacked in the hive: players minus those at or below par */
+  hivePlayers: number;
+  /** your drawing beat par, so it is in the hive (or would be, if saved) */
+  inHive: boolean;
   /** histogram of scores in 10-point buckets 0-9, 10-19 ... 90-100 */
   hist: number[];
   rank: number | null;

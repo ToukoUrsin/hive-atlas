@@ -45,6 +45,14 @@ check('empty drawing rejected', !(await submit(st, now, 'u3', 'c', { day: 10, st
 check('garbage input rejected', !(await submit(st, now, 'u3', 'c', { day: 10, strokes: [[['x', 1]]], ms: 1 })).ok);
 const c = await submit(st, now, 'u4', 'dee', { day: 10, strokes: square, ms: 1 });
 check('hive counts both players', c.ok && c.state.reveal!.players === 2 && c.state.players === 2);
+check('a drawing at or below par is scored but kept out of the hive', c.ok && !c.state.reveal!.inHive && c.state.reveal!.hivePlayers === 0 && c.state.reveal!.hive.replace(/A/g, '').length < 4);
+{
+  const trace10: Stroke[] = s10.parts.map((p) => p.outer.map(([x, y]) => [x / s10.w, y / s10.h] as [number, number]));
+  const t = await submit(st, now, 'u6', 'fay', { day: 10, strokes: trace10, ms: 1 });
+  check('a drawing above par goes into the hive', t.ok && t.state.reveal!.inHive && t.state.reveal!.hivePlayers === 1 && t.state.reveal!.players === 3);
+  const rc = await recapText(st, 11);
+  check('recap counts only hive drawings and says how many stayed out', !!rc && rc.includes('3 players drew') && rc.includes('2 at or below par stayed out of the hive'));
+}
 const fresh = await dayState(st, now, 10, 'u5', 'eve');
 check('outline hidden before you play', fresh.reveal === null && fresh.you === null);
 check('streak starts at 1 on today', c.ok && c.state.streak === 1);

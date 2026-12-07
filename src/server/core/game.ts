@@ -191,11 +191,12 @@ export function cleanInput(strokes: unknown): Stroke[] | null {
 }
 
 async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null, you: PlayRec | null): Promise<Reveal> {
-  const [counts, histRaw, topRaw, commented] = await Promise.all([
+  const [counts, histRaw, topRaw, commented, outRaw] = await Promise.all([
     st.getCounts(`d:${day}:hive`),
     st.hGetAll(`d:${day}:hist`),
     st.zRange(`d:${day}:lb`, 0, 24, { by: 'rank', reverse: true }),
     userId ? st.hGet(`d:${day}:cm`, userId) : Promise.resolve(null),
+    st.get(`d:${day}:out`),
   ]);
   const hist = new Array(10).fill(0) as number[];
   let players = 0, below = 0;
@@ -223,12 +224,15 @@ async function reveal(st: Store, day: number, s: ShapeDef, userId: string | null
     .sort((a, b) => b.score - a.score || a.at - b.at)
     .slice(0, 5)
     .map(({ name, score }) => ({ name, score }));
-  const hiveScore = scoreOf(hiveMask(counts, players), targetMask(s));
+  const hivePlayers = Math.max(0, players - Number(outRaw ?? 0));
+  const hiveScore = scoreOf(hiveMask(counts, hivePlayers), targetMask(s));
   return {
     outline: { w: s.w, h: s.h, parts: s.parts },
     hive: countsToB64(counts),
     hiveScore,
     players,
+    hivePlayers,
+    inHive: !!you && inHive(you.s, s),
     hist,
     rank,
     tied,
@@ -252,7 +256,7 @@ export async function dayState(st: Store, now: number, day: number, userId: stri
   let yesterday: DayState['yesterday'] = null;
   if (day === today && today > 1) {
     const ys = pl.of(today - 1);
-    const yn = Number((await st.get(`d:${today - 1}:n`)) ?? 0);
+    const yn = await hiveCount(st, today - 1);
     if (yn > 0) {
       const yc = await st.getCounts(`d:${today - 1}:hive`);
       yesterday = {
@@ -313,12 +317,13 @@ export async function submit(st: Store, now: number, userId: string | null, user
   if (fresh) {
     const cells: number[] = [];
     for (let i = 0; i < CELLS; i++) if (mask[i]) cells.push(i);
+    const hive = inHive(score, s);
     await Promise.all([
       st.incrBy(`d:${day}:n`, 1),
       st.hIncrBy(`d:${day}:hist`, String(score), 1),
       st.zAdd(`d:${day}:lb`, { member: userId, score }),
       st.zAdd(`d:${day}:recent`, { member: userId, score: now }),
-      st.addCounts(`d:${day}:hive`, cells),
+      hive ? st.addCounts(`d:${day}:hive`, cells) : st.incrBy(`d:${day}:out`, 1),
     ]);
     const u = await getUser(st, userId);
     u.plays += 1;
@@ -406,7 +411,15 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
     st.zRange(`d:${prev}:lb`, 0, 2, { by: 'rank', reverse: true }),
   ]);
   const names = topRaw.length ? await st.hMGet(`d:${prev}:u`, topRaw.map((t) => t.member)) : [];
-  const mask = hiveMask(counts, n);
+  const hn = await hiveCount(st, prev);
+  if (!hn) {
+    return [
+      `Yesterday (#${prev}): ${n} ${n === 1 ? 'player' : 'players'} drew ${s.name} from memory, and none beat par (${parOf(s).par}%), so the hive stayed empty.`,
+      '',
+      ...(picked ?? ["Today's shape is in the post above: 30 seconds, one try."]),
+    ].join('\n');
+  }
+  const mask = hiveMask(counts, hn);
   const hs = scoreOf(mask, targetMask(s));
   const p = parOf(s);
   // names without the u/ prefix, so the recap does not ping anyone
@@ -415,7 +428,7 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
     return `${i + 1}. ${rec?.n ?? 'player'}: ${t.score}%`;
   });
   return [
-    `Yesterday's hive (#${prev}): ${n} ${n === 1 ? 'player' : 'players'} drew ${s.name} from memory. Where at least half of them drew:`,
+    `Yesterday's hive (#${prev}): ${n} ${n === 1 ? 'player' : 'players'} drew ${s.name} from memory${hn < n ? `; ${n - hn} at or below par stayed out of the hive` : ''}. Where at least half of the hive drew:`,
     '',
     ...emojiCompare(mask, targetMask(s), 10, s.w / s.h).split('\n').map((l) => l + '  '),
     '',
@@ -441,6 +454,17 @@ async function pickedLine(st: Store, day: number, pl: Places): Promise<string[] 
 }
 
 /** Re-score plays stored before the current scoring (v1: area only) from their saved strokes. Idempotent. */
+/** A drawing that does no better than par (a plain oval or box) is scored but kept out of the hive, so junk cannot smear the crowd's map. */
+export function inHive(score: number, s: ShapeDef): boolean {
+  return score > parOf(s).par;
+}
+
+/** drawings stacked in a day's hive: every saved play except those at or below par */
+async function hiveCount(st: Store, day: number): Promise<number> {
+  const [n, out] = await Promise.all([st.get(`d:${day}:n`), st.get(`d:${day}:out`)]);
+  return Math.max(0, Number(n ?? 0) - Number(out ?? 0));
+}
+
 export async function rescoreAll(st: Store, now: number): Promise<number> {
   const today = dayOf(now);
   const pl = await places(st, today);
