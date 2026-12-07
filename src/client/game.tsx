@@ -155,7 +155,8 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
     return () => clearInterval(id);
   }, [started]);
 
-  const left = started ? Math.max(0, TIME_LIMIT - (now - started)) : TIME_LIMIT;
+  // now can lag the first touch by one tick: never show more than the limit
+  const left = started ? Math.min(TIME_LIMIT, Math.max(0, TIME_LIMIT - (now - started))) : TIME_LIMIT;
 
   return (
     <div className="flex flex-col h-full">
@@ -227,7 +228,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
 }
 
 /** Within this many points of par counts as on par: a blob lands there too. */
-const NEAR = 2;
+const NEAR = 5;
 
 function verdict(score: number, par: number): string {
   if (score >= 85) return 'Cartographer grade.';
@@ -437,7 +438,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
       {!s.loggedIn && (
         <p className="mx-4 mt-3 text-[13px] text-muted text-center">
           {import.meta.env.VITE_PREVIEW === '1'
-            ? 'Your drawing is scored but not saved: this web preview adds at most 3 drawings of a puzzle a day from one network address to the hive.'
+            ? 'Your drawing is scored but not saved: this web preview adds at most 3 drawings of a puzzle a day from one network address to the hive, so this one has no streak, sharing or gallery.'
             : 'Log in to Reddit to add your drawing to the hive and keep a streak.'}
         </p>
       )}
@@ -465,7 +466,11 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
 
       <section className="mx-4 mt-3 mb-6 rounded-2xl bg-card ring-1 ring-line p-4 flex items-center justify-between gap-3">
         <div>
-          {isToday ? (
+          {isToday && !s.loggedIn ? (
+            <div className="text-[13px] text-muted">
+              Streaks count for saved plays. Next shape in {countdown} · {weekdayOf(s.today + 1)}, {TIER_NAMES[tierOf(s.today + 1)].toLowerCase()}
+            </div>
+          ) : isToday ? (
             <>
               <div className="text-[15px]">
                 <b>{s.streak}</b>-day streak{s.bestStreak > s.streak ? <span className="text-muted"> · best {s.bestStreak}</span> : null}
