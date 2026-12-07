@@ -13,9 +13,9 @@ Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is o
 
 1. Open today's post and tap **Start drawing**.
 2. Draw the outline inside the frame. Lift your finger and keep going whenever you want. The prompt says whether islands count for that shape or only the mainland does. The clock (30 s) starts when you first touch and keeps running through Undo, Clear and a reload; the server keeps the start time too, so clearing the browser's storage does not reset it, the time stored with a play is the server's, and a drawing sent more than 8 s after the 30 s are up is refused. When it runs out, whatever is on the pad is scored (an open line is closed with a straight edge); if the pad is empty then, nothing is scored and the clock waits for your next touch. You see the real outline only after your one scored drawing.
-3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %, split into its area and outline parts. **Morph yours into ...** turns your line into the real shape and back.
+3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match % (hover it for the area and outline parts). **Morph yours into ...** turns your line into the real shape and back.
 4. Scroll to **The hive** to see everyone's drawings combined and today's top five. Once there are other players you also see your rank, the score spread and their drawings (**Others' drawings**).
-5. Optional: **Share in comments** posts a 10-wide emoji picture of your drawing against the real shape (🟩 matched, 🟧 drawn off the map, 🟥 missed) and your score as a comment (only when you tap it). **Show streak as flair** puts your daily streak in your user flair (only when you turn it on).
+5. Optional: **Share in comments** posts a 14-wide emoji picture of your drawing against the real shape (🟩 matched, 🟧 drawn off the map, 🟥 missed) and your score as a comment (only when you tap it). **Show streak as flair** puts your daily streak in your user flair (only when you turn it on).
 6. **Pick tomorrow's place**: after your drawing, vote once among three places of tomorrow's difficulty. You see the count after you vote. At 00:00 UTC the place with the most votes becomes the new post (a tie goes to the place listed first; with no votes it is the first one, the fixed schedule's place). A place is not on the ballot again within three weeks.
 7. Come back tomorrow for a new shape. Each new daily post gets a pinned comment from the app with yesterday's hive and top three, and how today's place was picked. **Past puzzles** lets you play earlier days; those plays go into that day's hive (they do not count for streaks).
 
@@ -175,7 +175,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 
 - Shapes are real outlines from Natural Earth 1:50m (public domain), simplified. Small islands are dropped (for example Corsica, Tasmania); the shape list shows what each puzzle contains.
 - Every player, drawing, score, streak, vote and hive count comes from real plays. Nothing is seeded. The test subreddit is new (2026-12-06), so its hive is still small.
-- The web preview has its own in-memory hive that resets when the server sleeps; it is labelled as a preview and is not the Reddit game. Its visitors are cookies, not accounts, so each network address adds at most 10 drawings a day to its hive and leaderboard; later drawings are scored but not saved.
+- The web preview has its own in-memory hive that resets when the server restarts (a deploy); it is labelled as a preview and is not the Reddit game. Its visitors are cookies, not accounts, so each network address adds at most 10 drawings a day to its hive and leaderboard; later drawings are scored but not saved.
 
 ## Limits
 

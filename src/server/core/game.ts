@@ -345,8 +345,8 @@ export async function submit(st: Store, now: number, userId: string | null, user
   if (played !== null && played > TIME_LIMIT_MS + START_GRACE_MS && !(await st.hGet(`d:${day}:u`, userId))) {
     return { ok: false, status: 409, message: 'Time ran out on this try: it is more than 30 seconds since your first touch.' };
   }
-  const sent = typeof body.ms === 'number' && Number.isFinite(body.ms) ? Math.max(0, Math.min(600_000, Math.round(body.ms))) : 0;
-  const ms = played !== null && played >= 0 ? Math.min(TIME_LIMIT_MS, played) : sent;
+  // no start on record (the start call never arrived): the server cannot vouch for a shorter time, so it keeps the full 30 s
+  const ms = played !== null && played >= 0 ? Math.min(TIME_LIMIT_MS, played) : TIME_LIMIT_MS;
   const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now, v: SCORE_V };
   // One play per user per day: the first write wins, a double submit returns the stored play.
   const fresh = (await st.hSetNX(`d:${day}:u`, userId, JSON.stringify(rec))) === 1;
@@ -425,7 +425,7 @@ export function shareText(day: number, state: DayState): string {
   return [
     `Hive Atlas #${day}: I drew ${s.name} from memory`,
     '',
-    ...emojiCompare(mask, targetMask(s), 10, s.w / s.h).split('\n').map((l) => l + '  '),
+    ...emojiCompare(mask, targetMask(s), 14, s.w / s.h).split('\n').map((l) => l + '  '),
     '',
     EMOJI_KEY,
     '',
@@ -466,7 +466,7 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
   return [
     `Yesterday's hive (#${prev}): ${n} ${n === 1 ? 'player' : 'players'} drew ${s.name} from memory${hn < n ? `; ${n - hn} that did not beat par stayed out of the hive` : ''}. Where at least half of the hive drew:`,
     '',
-    ...emojiCompare(mask, targetMask(s), 10, s.w / s.h).split('\n').map((l) => l + '  '),
+    ...emojiCompare(mask, targetMask(s), 14, s.w / s.h).split('\n').map((l) => l + '  '),
     '',
     EMOJI_KEY,
     '',

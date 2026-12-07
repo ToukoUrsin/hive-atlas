@@ -290,9 +290,9 @@ function verdict(score: number, par: number): string {
   if (score >= 70) return 'Anyone would recognise it.';
   if (score - par >= 10) return 'Clearly better than a blob.';
   if (score - par > NEAR) return 'Better than a blob.';
-  if (Math.abs(score - par) <= NEAR) return 'About what a blob scores.';
-  if (score >= 25) return 'Abstract, but brave.';
-  return 'Bold new borders.';
+  if (Math.abs(score - par) <= NEAR) return 'So close. A few more points and you are in the hive.';
+  if (score >= 25) return 'A tough one. Tomorrow is a new place.';
+  return 'Bold new borders. Tomorrow is a new place.';
 }
 
 function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchive: () => void; onToday: () => void; onState: (s: DayState) => void }) {
@@ -403,12 +403,9 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
               <CountUp to={you.score} />
               <span className="text-[28px]">%</span>
             </div>
-            <div className="text-[13px] text-muted mt-1">match with the real shape</div>
-            {parts && (
-              <div className="text-[12px] text-muted tabular-nums rise" style={{ animationDelay: '1.2s' }}>
-                area {parts.area}% · outline {parts.outline}%
-              </div>
-            )}
+            <div className="text-[13px] text-muted mt-1" title={parts ? `area ${parts.area}% · outline ${parts.outline}%` : undefined}>
+              match with the real shape
+            </div>
             <div className="font-display text-[15px] mt-1 rise" style={{ animationDelay: '1.6s' }}>{verdict(you.score, s.par)}</div>
           </div>
           <div className="text-right rise" style={{ animationDelay: '1.4s' }}>
@@ -438,11 +435,11 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
           </div>
         </div>
         <p className="text-[13px] text-muted mt-1">
-          Every drawing of {s.shape.name} that beat par, stacked into one map. Darker = more people drew there; the dashed line is where most of them agree.
+          Everyone who beat par, stacked into one map. Darker = more people drew there.
         </p>
         {!r.inHive && (
           <p className="text-[13px] mt-2 rounded-lg bg-line/60 px-3 py-2">
-            Yours did not beat par by more than {NEAR} points, so it is scored but kept out of the hive. Only drawings clearly better than a plain {s.parKind} shape the map.
+            Yours is scored but not in the hive: beat par by {NEAR + 1} or more to get in.
           </p>
         )}
         {r.hivePlayers === 0 && (
@@ -799,8 +796,8 @@ export const App = () => {
       )}
       </div>
       {preview && (
-        <a href={REDDIT_GAME_URL} className="block shrink-0 text-center text-[12px] bg-ink text-paper py-1.5 px-3">
-          Web preview. On Reddit, Hive Atlas posts this game as a new post every day. How it works →
+        <a href={REDDIT_GAME_URL} className="block shrink-0 text-center text-[12px] py-1.5 px-3" style={{ background: '#1d2433', color: '#fff8ec' }}>
+          Web preview. The real game is on Reddit, a new post every day: play it in r/HiveAtlas →
         </a>
       )}
     </div>
