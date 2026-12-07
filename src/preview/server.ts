@@ -40,7 +40,7 @@ app.get('/api/state', async (c) => {
 });
 // Visitors here are cookies, not accounts, so a fresh cookie could replay the outline revealed after a play.
 // Each network address adds at most PER_IP drawings per puzzle per day to the hive and leaderboard; later ones are scored but not saved.
-const PER_IP = 3;
+const PER_IP = 10;
 const saved = new Map<string, number>();
 // drawings over the limit, kept per visitor and day so a reload shows the same result instead of a fresh try
 const unsaved = new Map<string, unknown>();

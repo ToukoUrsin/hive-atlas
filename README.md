@@ -175,7 +175,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 
 - Shapes are real outlines from Natural Earth 1:50m (public domain), simplified. Small islands are dropped (for example Corsica, Tasmania); the shape list shows what each puzzle contains.
 - Every player, drawing, score, streak, vote and hive count comes from real plays. Nothing is seeded. The test subreddit is new (2026-12-06), so its hive is still small.
-- The web preview has its own in-memory hive that resets when the server sleeps; it is labelled as a preview and is not the Reddit game. Its visitors are cookies, not accounts, so each network address adds at most 3 drawings a day to its hive and leaderboard; later drawings are scored but not saved.
+- The web preview has its own in-memory hive that resets when the server sleeps; it is labelled as a preview and is not the Reddit game. Its visitors are cookies, not accounts, so each network address adds at most 10 drawings a day to its hive and leaderboard; later drawings are scored but not saved.
 
 ## Limits
 

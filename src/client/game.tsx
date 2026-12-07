@@ -232,7 +232,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
         </div>
       </div>
       {strokes.length > 0 && !valid && !busy && (
-        <div className="px-4 pb-2 text-center text-[13px] text-muted shrink-0">Draw an outline that encloses the shape to finish. When time runs out, the pad is scored as it is.</div>
+        <div className="px-4 pb-2 text-center text-[13px] text-muted shrink-0">Close your outline to finish early. At 0 s the pad is scored as it is, open or not.</div>
       )}
       <div className="flex gap-2 px-4 pb-4 shrink-0">
         <button
@@ -481,7 +481,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
       {!s.loggedIn && (
         <p className="mx-4 mt-3 text-[13px] text-muted text-center">
           {import.meta.env.VITE_PREVIEW === '1'
-            ? 'Your drawing is scored but not saved: this web preview adds at most 3 drawings of a puzzle a day from one network address to the hive, so this one has no streak, sharing or gallery.'
+            ? 'Your drawing is scored but not saved: this web preview adds at most 10 drawings of a puzzle a day from one network address to the hive, so this one has no streak, sharing or gallery.'
             : 'Log in to Reddit to add your drawing to the hive and keep a streak.'}
         </p>
       )}

@@ -103,7 +103,7 @@ export const Splash = () => {
           <Teaser aspect={s.shape.aspect} />
         ) : null}
       </div>
-      <div className="px-5 pb-4 bg-gradient-to-t from-paper via-paper/95 to-paper/0 pt-3">
+      <div className="w-full max-w-[760px] mx-auto px-5 pb-4 bg-gradient-to-t from-paper via-paper/95 to-paper/0 pt-3">
         <h1 className="font-display text-[clamp(26px,5.2vw,40px)] leading-[1.05] font-semibold tracking-[-0.01em]">
           {s ? (
             <>
