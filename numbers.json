@@ -1,6 +1,6 @@
 {
   "measured_at": "2026-12-07T01:55:12.064Z",
-  "commit": "uncommitted",
+  "commit": "b35b286",
   "method": "Drawing fitted to the frame (long side fills it, short side stretched at most 1.3x as much), target stretched to the frame; the region the drawn lines enclose is filled solid; both rasterised on a 64x64 grid and scored 0-100 as the mean of area overlap (intersection over union) and outline match (F0.5 of precision = share of every drawn line within 2 cells of the real edge, and recall = share of the real edge within 2 cells of the drawing's edge). Baselines: an oval inscribed in the frame and the full frame (box); par = the stronger of the two per shape.",
   "grid": 64,
   "cells": 4096,

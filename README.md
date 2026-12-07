@@ -2,7 +2,7 @@
 
 **Draw a country from memory. Then see how all of Reddit drew it.**
 
-Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (49 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every player's drawing of that shape stacked into one heat map. A dashed line marks where at least half of the players drew: the crowd's own map of the shape.
+Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (49 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every player's drawing of that shape stacked into one heat map. A dashed line marks where at least half of the players drew: the crowd's own map of the shape. Then you vote for tomorrow's place among three; at midnight the app posts the winner.
 
 - Reddit game (test subreddit r/hive_atlas_dev, devvit-dev-bot installed): https://www.reddit.com/r/hive_atlas_dev/comments/1yeol98/hive_atlas_7_draw_italy_from_memory/ (the post in the video)
 - App listing: https://developers.reddit.com/apps/hive-atlas
@@ -16,7 +16,8 @@ Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is o
 3. Tap **Done**. Your drawing and the real outline appear on top of each other with your match %, split into its area and outline parts. A moment later your drawing morphs into the real shape and back (**Morph yours into ...** replays it).
 4. Scroll to **The hive** to see everyone's drawings combined and today's top five. Once there are other players you also see your rank, the score spread and their drawings (**Others' drawings**).
 5. Optional: **Share in comments** posts a 10-wide emoji picture of your drawing against the real shape (🟩 matched, 🟧 drawn off the map, 🟥 missed) and your score as a comment (only when you tap it). **Show streak as flair** puts your daily streak in your user flair (only when you turn it on).
-6. Come back tomorrow for a new shape. Each new daily post gets a pinned comment from the app with yesterday's hive and top three. **Past puzzles** lets you play earlier days; those plays go into that day's hive (they do not count for streaks).
+6. **Pick tomorrow's place**: after your drawing, vote once among three places of tomorrow's difficulty. You see the count after you vote. At 00:00 UTC the place with the most votes becomes the new post (a tie goes to the place listed first; with no votes it is the first one, the fixed schedule's place). A place is not on the ballot again within three weeks.
+7. Come back tomorrow for a new shape. Each new daily post gets a pinned comment from the app with yesterday's hive and top three, and how today's place was picked. **Past puzzles** lets you play earlier days; those plays go into that day's hive (they do not count for streaks).
 
 Difficulty follows the week: Monday and Tuesday easy, Wednesday to Friday medium, weekend hard. The tiers are hand-picked by how familiar the shape is, not by par: a round, well-known shape can have a high par.
 
@@ -42,7 +43,7 @@ npm ci
 npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 ```
 
-`numbers.json` in this repo was measured on commit `aed267e` (2026-12-06); all 73 checks pass.
+`numbers.json` in this repo was measured on commit `b35b286` (2026-12-07); all 85 checks pass.
 
 | Shape | Tier | Oval | Box | Par | Perfect trace |
 |---|---|---|---|---|---|
@@ -101,9 +102,9 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 - `src/client/splash.tsx`: the inline post in the feed: today's prompt, par, player count, your streak, and yesterday's hive once yesterday had players.
 - `src/client/game.tsx`: the expanded game: drawing pad, reveal, hive, histogram, leaderboard, gallery, archive.
 - `src/shared/geo.ts`: scoring shared by client and server: stroke cleanup, joining strokes into outlines, scanline fill, area and outline match, baselines, compact stroke encoding, emoji picture.
-- `src/shared/days.ts`: day numbering (Day 1 = 2026-12-01 UTC) and the deterministic shape schedule.
-- `src/server/core/game.ts`: game logic over a small key-value interface. The server re-scores every drawing; the client never sends a score.
-- `src/server/core/store.ts`: Devvit Redis. Per day: a hash of plays (`hSetNX`, so a double submit keeps the first play), a score histogram, a leaderboard sorted set, and the hive as a Redis bitfield of 4,096 u16 counters updated with `BITFIELD INCRBY`.
+- `src/shared/days.ts`: day numbering (Day 1 = 2026-12-01 UTC), the deterministic shape schedule and each day's ballot.
+- `src/server/core/game.ts`: game logic over a small key-value interface. The server re-scores every drawing; the client never sends a score. `places()` locks each day's place once, from the day before's votes (from day 8, 2026-12-08, on; earlier days follow the fixed schedule).
+- `src/server/core/store.ts`: Devvit Redis. Per day: a hash of plays (`hSetNX`, so a double submit keeps the first play), a score histogram, a leaderboard sorted set, and the hive as a Redis bitfield of 4,096 u16 counters updated with `BITFIELD INCRBY`. Votes: a hash per day of who voted (`hSetNX`, one vote each) and a hash of counts; the locked places in one hash.
 - `src/server/routes/scheduler.ts`: a cron task posts the new puzzle at 00:00 UTC; `onAppInstall` posts today's puzzle; moderators also get a menu item.
 - `tools/shapes/build_shapes.py`: builds `src/shared/shapes.json` from Natural Earth 1:50m: main landmass plus large parts, holes kept, equirectangular projection scaled by cos(latitude), simplified.
 - `src/preview/`: the web preview server for the public URL (same game logic, in-memory store, anonymous visitor cookie).
@@ -111,7 +112,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 ## What is real and what is not
 
 - Shapes are real outlines from Natural Earth 1:50m (public domain), simplified. Small islands are dropped (for example Corsica, Tasmania); the shape list shows what each puzzle contains.
-- Every player, drawing, score, streak and hive count comes from real plays. Nothing is seeded. The test subreddit is new (2026-12-06), so its hive is still small.
+- Every player, drawing, score, streak, vote and hive count comes from real plays. Nothing is seeded. The test subreddit is new (2026-12-06), so its hive is still small.
 - The web preview has its own in-memory hive that resets when the server sleeps; it is labelled as a preview and is not the Reddit game. Its visitors are cookies, not accounts, so each network address adds at most 3 drawings a day to its hive and leaderboard; later drawings are scored but not saved.
 
 ## Limits
