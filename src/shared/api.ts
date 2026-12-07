@@ -43,6 +43,8 @@ export type DayState = {
   msToNext: number;
   /** tomorrow's ballot (today's puzzle only, from the first voted day on) */
   vote: VoteState | null;
+  /** ms since your clock started on the server, while that try is open (a reload resumes it); null otherwise */
+  startedAgo: number | null;
 };
 
 export type VoteOption = { id: string; name: string; kind: string; votes: number };
@@ -90,6 +92,7 @@ export type GalleryResponse = { type: 'gallery'; day: number; items: GalleryItem
 export type ArchiveItem = { day: number; label: string; tier: number; name: string; players: number; yourScore: number | null };
 export type ArchiveResponse = { type: 'archive'; today: number; items: ArchiveItem[] };
 
+export type StartResponse = { type: 'start'; startedAgo: number };
 export type ShareResponse = { type: 'share'; ok: boolean; message: string };
 export type FlairResponse = { type: 'flair'; ok: boolean; on: boolean; message: string };
 export type ErrorResponse = { status: 'error'; message: string };

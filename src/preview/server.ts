@@ -6,7 +6,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { bodyLimit } from 'hono/body-limit';
 import { getCookie, setCookie } from 'hono/cookie';
 import { dayOf } from '../shared/days';
-import { archive, dayState, gallery, submit, tryOnly, validDay, vote } from '../server/core/game';
+import { archive, dayState, gallery, start, submit, tryOnly, validDay, vote } from '../server/core/game';
 import { memStore } from './memstore';
 
 const store = memStore();
@@ -63,6 +63,12 @@ app.post('/api/submit', async (c) => {
   if (r.ok && r.fresh) saved.set(key, (saved.get(key) ?? 0) + 1);
   if (!r.ok) return c.json({ status: 'error', message: r.message }, r.status as 400);
   return c.json({ type: 'submit', state: r.state });
+});
+app.post('/api/start', async (c) => {
+  const v = visitor(c);
+  const r = await start(store, Date.now(), v.userId, await c.req.json().catch(() => ({})));
+  if (!r.ok) return c.json({ status: 'error', message: r.message }, r.status as 400);
+  return c.json({ type: 'start', startedAgo: r.startedAgo });
 });
 app.post('/api/vote', async (c) => {
   const v = visitor(c);

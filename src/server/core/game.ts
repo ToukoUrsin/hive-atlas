@@ -5,7 +5,7 @@ import {
   CELLS, EMOJI_KEY, GRID, boxMask, decodeStrokes, drawingMask, emojiCompare, encodeStrokes, fromB64, hiveMask,
   normalize, ovalMask, scoreOf, shapeMask, toB64, type ShapeDef, type Stroke,
 } from '../../shared/geo';
-import { dayOf, labelOf, makeBallot, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
+import { TIME_LIMIT_MS, dayOf, labelOf, makeBallot, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
 import type { ArchiveItem, DayState, GalleryItem, Reveal, ShapeInfo, VoteState } from '../../shared/api';
 
 export interface Store {
@@ -287,7 +287,36 @@ export async function dayState(st: Store, now: number, day: number, userId: stri
     yesterday,
     msToNext: msUntilNextDay(now),
     vote: day === today ? await voteState(st, today, pl, userId) : null,
+    startedAgo: userId && !you ? await openStart(st, now, day, userId) : null,
   };
+}
+
+/** Seconds after the first touch that a drawing may still arrive (network, the auto-submit at 30 s). */
+const START_GRACE_MS = 8000;
+const startKey = (day: number) => `d:${day}:st`;
+
+/** ms since this player's clock started on the server, while that try is still open; null when there is none */
+async function openStart(st: Store, now: number, day: number, userId: string): Promise<number | null> {
+  const raw = await st.hGet(startKey(day), userId);
+  if (!raw) return null;
+  const ago = now - Number(raw);
+  return ago >= 0 && ago < TIME_LIMIT_MS ? ago : null;
+}
+
+export type StartResult = { ok: true; startedAgo: number } | { ok: false; status: number; message: string };
+
+/** The first touch on the pad starts the clock on the server too, so clearing the browser's storage does not reset it. */
+export async function start(st: Store, now: number, userId: string | null, raw: unknown): Promise<StartResult> {
+  const body = asBody(raw);
+  if (!userId) return { ok: false, status: 401, message: 'Log in to play.' };
+  if (!validDay(body.day, dayOf(now))) return { ok: false, status: 400, message: 'That day is not open.' };
+  const day = body.day;
+  if (await st.hGet(`d:${day}:u`, userId)) return { ok: false, status: 409, message: 'You already drew this one.' };
+  const ago = await openStart(st, now, day, userId);
+  if (ago !== null) return { ok: true, startedAgo: ago };
+  // no open try (never started, or it ran out with nothing sent): this touch starts a fresh 30 s
+  await st.hSet(startKey(day), { [userId]: String(now) });
+  return { ok: true, startedAgo: 0 };
 }
 
 export type SubmitResult = { ok: true; state: DayState; fresh: boolean } | { ok: false; status: number; message: string };
@@ -310,7 +339,14 @@ export async function submit(st: Store, now: number, userId: string | null, user
   if (!norm || !mask) return { ok: false, status: 400, message: 'That drawing is too small. Fill the frame.' };
   const s = (await places(st, today)).of(day);
   const score = scoreOf(mask, targetMask(s));
-  const ms = typeof body.ms === 'number' && Number.isFinite(body.ms) ? Math.max(0, Math.min(600_000, Math.round(body.ms))) : 0;
+  // the server's clock wins: a drawing sent long after the first touch is refused, and the time kept is the server's
+  const startRaw = await st.hGet(startKey(day), userId);
+  const played = startRaw ? now - Number(startRaw) : null;
+  if (played !== null && played > TIME_LIMIT_MS + START_GRACE_MS && !(await st.hGet(`d:${day}:u`, userId))) {
+    return { ok: false, status: 409, message: 'Time ran out on this try: it is more than 30 seconds since your first touch.' };
+  }
+  const sent = typeof body.ms === 'number' && Number.isFinite(body.ms) ? Math.max(0, Math.min(600_000, Math.round(body.ms))) : 0;
+  const ms = played !== null && played >= 0 ? Math.min(TIME_LIMIT_MS, played) : sent;
   const rec: PlayRec = { s: score, k: toB64(encodeStrokes(norm)), n: username ?? 'player', t: ms, at: now, v: SCORE_V };
   // One play per user per day: the first write wins, a double submit returns the stored play.
   const fresh = (await st.hSetNX(`d:${day}:u`, userId, JSON.stringify(rec))) === 1;

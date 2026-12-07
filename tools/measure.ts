@@ -1,7 +1,7 @@
 // Measures every number the README and the video use, and checks the game's invariants.
 // Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 import { CELLS, MIN_FILL, fillOf, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
-import { SHAPES, VOTE_FROM, parOf, places, recapText, rescoreAll, shapeForDay, submit, targetMask, dayState, vote } from '../src/server/core/game';
+import { SHAPES, VOTE_FROM, parOf, places, recapText, rescoreAll, shapeForDay, start, submit, targetMask, dayState, vote } from '../src/server/core/game';
 import { EPOCH, TIME_LIMIT_MS, tierOf } from '../src/shared/days';
 import filmDrawing from './film-drawing.json';
 import { memStore } from '../src/preview/memstore';
@@ -52,6 +52,20 @@ check('a drawing at or below par is scored but kept out of the hive', c.ok && !c
   check('a drawing above par goes into the hive', t.ok && t.state.reveal!.inHive && t.state.reveal!.hivePlayers === 1 && t.state.reveal!.players === 3);
   const rc = await recapText(st, 11);
   check('recap counts only hive drawings and says how many stayed out', !!rc && rc.includes('3 players drew') && rc.includes('2 at or below par stayed out of the hive'));
+}
+{
+  // the clock on the server
+  const s1 = await start(st, now, 'c1', { day: 10 });
+  const s2 = await start(st, now + 5000, 'c1', { day: 10 });
+  const ds = await dayState(st, now + 6000, 10, 'c1', 'clk');
+  check('first touch starts the clock on the server; a second start resumes it', s1.ok && s1.startedAgo === 0 && s2.ok && s2.startedAgo === 5000 && ds.startedAgo === 6000);
+  const ok = await submit(st, now + 12_000, 'c1', 'clk', { day: 10, strokes: square, ms: 1 });
+  check('the time kept is the server clock, not what the client sends', ok.ok && ok.state.you!.ms === 12_000);
+  await start(st, now, 'c2', { day: 10 });
+  const late = await submit(st, now + 60_000, 'c2', 'late', { day: 10, strokes: square, ms: 20_000 });
+  check('a drawing sent long after the first touch is refused', !late.ok && late.status === 409);
+  const again = await start(st, now + 61_000, 'c2', { day: 10 });
+  check('after a try runs out, the next touch starts a fresh 30 s', again.ok && again.startedAgo === 0);
 }
 const fresh = await dayState(st, now, 10, 'u5', 'eve');
 check('outline hidden before you play', fresh.reveal === null && fresh.you === null);

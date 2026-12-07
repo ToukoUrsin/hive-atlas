@@ -4,7 +4,7 @@ import './index.css';
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
-import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse, VoteResponse } from '../shared/api';
+import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, StartResponse, SubmitResponse, VoteResponse } from '../shared/api';
 import { TIER_NAMES, TIME_LIMIT_MS, tierOf, weekdayOf } from '../shared/days';
 import { MIN_FILL, drawingMask, fillOf, normalize, scoreParts, shapeMask, type Pt, type ShapeDef, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
@@ -94,7 +94,22 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   // The pad and the clock survive a reload: one try really is one try.
   const saved = useState(() => loadPad(s.day))[0];
   const [strokes, setStrokes] = useState<Stroke[]>(saved?.strokes ?? []);
-  const [started, setStarted] = useState<number | null>(saved?.start ?? null);
+  // the server keeps the clock too: with the browser's storage cleared, a reload resumes it from there
+  const [started, setStarted] = useState<number | null>(() => saved?.start ?? (s.startedAgo !== null && s.startedAgo !== undefined ? Date.now() - s.startedAgo : null));
+  const onFirstTouch = useCallback(() => {
+    setStarted((t) => {
+      if (t !== null) return t;
+      if (s.loggedIn) {
+        postJSON<StartResponse>('/api/start', { day: s.day }).then(
+          (r) => {
+            if (r.startedAgo > 0) setStarted(Date.now() - r.startedAgo);
+          },
+          () => {}
+        );
+      }
+      return Date.now();
+    });
+  }, [s.day, s.loggedIn]);
   useEffect(() => {
     savePad(s.day, started, strokes);
   }, [s.day, started, strokes]);
@@ -213,7 +228,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
               </div>
             </div>
           )}
-          <DrawPad w={fit.w} h={fit.h} strokes={strokes} onStrokes={setPad} onStart={() => setStarted((t) => t ?? Date.now())} disabled={busy} onLive={onLive} />
+          <DrawPad w={fit.w} h={fit.h} strokes={strokes} onStrokes={setPad} onStart={onFirstTouch} disabled={busy} onLive={onLive} />
         </div>
       </div>
       {strokes.length > 0 && !valid && !busy && (
@@ -369,7 +384,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
             </div>
             <div className="text-[13px] text-muted mt-1">match with the real shape</div>
             {parts && (
-              <div className="text-[12px] text-muted tabular-nums">
+              <div className="text-[12px] text-muted tabular-nums rise" style={{ animationDelay: '1.2s' }}>
                 area {parts.area}% · outline {parts.outline}%
               </div>
             )}
@@ -397,8 +412,8 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
       <section className="mx-4 mt-3 rounded-2xl bg-card ring-1 ring-line p-4 rise" style={{ animationDelay: '0.9s' }}>
         <div className="flex items-baseline justify-between">
           <h2 className="font-display text-[20px] font-semibold">The hive</h2>
-          <div className="text-[13px] text-muted">
-            {r.players} {r.players === 1 ? 'player' : 'players'} so far
+          <div className="text-[13px] text-muted text-right">
+            {r.hivePlayers === r.players ? `${r.players} ${r.players === 1 ? 'drawing' : 'drawings'}` : `${r.hivePlayers} of ${r.players} drawings`}
           </div>
         </div>
         <p className="text-[13px] text-muted mt-1">

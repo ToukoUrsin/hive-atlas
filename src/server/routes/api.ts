@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { context, reddit, redis } from '@devvit/web/server';
-import type { ArchiveResponse, ErrorResponse, FlairResponse, GalleryResponse, ShareResponse, SubmitResponse, VoteResponse } from '../../shared/api';
+import type { ArchiveResponse, ErrorResponse, FlairResponse, GalleryResponse, ShareResponse, StartResponse, SubmitResponse, VoteResponse } from '../../shared/api';
 import { dayOf } from '../../shared/days';
-import { archive, dayState, gallery, shareText, submit, tryOnly, validDay, vote } from '../core/game';
+import { archive, dayState, gallery, shareText, start, submit, tryOnly, validDay, vote } from '../core/game';
 import { store } from '../core/store';
 
 export const api = new Hono();
@@ -50,6 +50,14 @@ api.post('/submit', async (c) => {
     console.error('submit', e);
     return c.json<ErrorResponse>({ status: 'error', message: 'Could not save your drawing. Try again.' }, 500);
   }
+});
+
+api.post('/start', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const { userId } = await who();
+  const r = await start(store, Date.now(), userId, body);
+  if (!r.ok) return c.json<ErrorResponse>({ status: 'error', message: r.message }, r.status as 400);
+  return c.json<StartResponse>({ type: 'start', startedAgo: r.startedAgo });
 });
 
 api.post('/try', async (c) => {
