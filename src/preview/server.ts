@@ -3,6 +3,7 @@
 import { Hono, type Context } from 'hono';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
+import { bodyLimit } from 'hono/body-limit';
 import { getCookie, setCookie } from 'hono/cookie';
 import { dayOf } from '../shared/days';
 import { archive, dayState, gallery, submit, tryOnly, validDay, vote } from '../server/core/game';
@@ -19,6 +20,9 @@ function visitor(c: Context) {
   }
   return { userId: id, username: `web-visitor-${id.slice(1, 5)}` };
 }
+
+// a drawing is a few KB; refuse big bodies before parsing so one request cannot exhaust the 256 MB machine
+app.use('/api/*', bodyLimit({ maxSize: 256 * 1024, onError: (c) => c.json({ status: 'error', message: 'Request too large.' }, 413) }));
 
 app.get('/healthz', (c) => c.text('ok'));
 
