@@ -2,7 +2,7 @@
 
 **Draw a country from memory. Then see how all of Reddit drew it.**
 
-Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (109 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every drawing that beat par, stacked into one heat map (a drawing no better than a plain oval is still scored, but stays out, so a scribble cannot smear the map). A dashed line marks where at least half of them drew: the crowd's own map of the shape. Then you vote for tomorrow's place among three; at midnight the app posts the winner.
+Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is one shape: a country, island, US state or lake (109 in rotation). You get its name and the proportions of its frame, and 30 seconds to draw its outline with your finger. Then the real outline is drawn over yours, you get a match score, and you see *the hive*: every drawing that beat par, stacked into one heat map (a drawing within 5 points of a plain oval, or worse, is still scored but stays out, so a scribble cannot smear the map). A dashed line marks where at least half of them drew: the crowd's own map of the shape. Then you vote for tomorrow's place among three; at midnight the app posts the winner.
 
 - Reddit game (test subreddit r/hive_atlas_dev, devvit-dev-bot installed): https://www.reddit.com/r/hive_atlas_dev/comments/1yeol98/hive_atlas_7_draw_italy_from_memory/ (the post in the video)
 - App listing: https://developers.reddit.com/apps/hive-atlas
@@ -30,7 +30,7 @@ Your drawing and the real shape are both fitted to the frame (so size and positi
 
 The match score is the mean of the two, 0-100%. Area alone forgives a blob; the outline half rewards getting the coastline, peninsulas and bays in the right place.
 
-Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are drawn on every shape through the same path as a player's drawing: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two, so a plain oval drawn on the pad scores exactly par. Across the 109 shapes par ranges from 17% (Japan) to 75% (Germany), median 47%. For example Italy: oval 32%, so par 32%; Canada: the oval gets 59% on area but only 23% on outline, so par 41%; Germany, which is nearly round, has par 75%. A scribble, a zigzag or a page of parallel lines does not beat par on 100 of the 109 shapes (see Limits for the rest). A score within 5 points of par shows as "on par"; beating par by more than that means your drawing carries real information about the shape.
+Every puzzle shows a **par**: what a lazy drawing scores. Two naive baselines are drawn on every shape through the same path as a player's drawing: a plain oval that fills the frame, and the full frame (a box). Par is the stronger of the two, so a plain oval drawn on the pad scores exactly par. Across the 109 shapes par ranges from 17% (Japan) to 75% (Germany), median 47%. For example Italy: oval 32%, so par 32%; Canada: the oval gets 59% on area but only 23% on outline, so par 41%; Germany, which is nearly round, has par 75%. A scribble, a zigzag or a page of parallel lines does not beat par on 100 of the 109 shapes (see Limits for the rest). A score within 5 points of par shows as "on par" and stays out of the hive; beating par by more than that means your drawing carries real information about the shape, and only then does it join the hive.
 
 A tracing of the true outline scores 95-100% (holes such as Lesotho inside South Africa are filled in by an outline drawing, and the grid blurs a few cells of coast).
 
@@ -181,7 +181,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 
 - Fitting to the bounding box forgives size and position. Proportions are forgiven only up to 1.3x: the drawing's long side fills the frame and its short side is stretched at most 1.3 times as much, so half an outline is not blown up into a whole one (a check in `numbers.json`).
 - A 64 x 64 grid cannot see very small features (thin fjords, tiny islands).
-- Junk can still edge past par by a few points, mostly on archipelagos and thin countries where par itself is low (a tester's random scribble also beat Canada's par by 2): in `numbers.json` a scribble, zigzag or page of parallel lines beats par on 9 of 109 shapes, by up to 11 points (Indonesia). Other lazy shapes can too: a tester's 4-point diamond beat Canada's par by 6.
+- Junk can still edge past par by a few points, mostly on archipelagos and thin countries where par itself is low (a tester's random scribble also beat Canada's par by 2): in `numbers.json` a scribble, zigzag or page of parallel lines beats par on 9 of 109 shapes, by up to 11 points (Indonesia), and gets into the hive (more than 5 over par) on 3: Japan, Indonesia, the Philippines. Other lazy shapes can too: a tester's 4-point diamond beat Canada's par by 6.
 - Until the app is approved for user actions, Reddit posts "Share in comments" from the app account for everyone except the app owner (Devvit playtest behaviour).
 - Streak flair needs the app to have flair permission in the subreddit.
 

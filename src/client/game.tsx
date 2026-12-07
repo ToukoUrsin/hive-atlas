@@ -5,7 +5,7 @@ import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, u
 import { createRoot } from 'react-dom/client';
 import { showToast } from '@devvit/web/client';
 import type { ArchiveResponse, DayState, FlairResponse, GalleryResponse, ShareResponse, StartResponse, SubmitResponse, VoteResponse } from '../shared/api';
-import { TIER_NAMES, TIME_LIMIT_MS, tierOf, weekdayOf } from '../shared/days';
+import { NEAR_PAR, TIER_NAMES, TIME_LIMIT_MS, tierOf, weekdayOf } from '../shared/days';
 import { MIN_FILL, drawingMask, fillOf, normalize, scoreParts, shapeMask, type Pt, type ShapeDef, type Stroke } from '../shared/geo';
 import { getJSON, postJSON } from './lib/api';
 import { REDDIT_GAME_URL } from '../shared/links';
@@ -261,8 +261,7 @@ function DrawScreen({ s, onDone, busy }: { s: DayState; onDone: (strokes: Stroke
   );
 }
 
-/** Within this many points of par counts as on par: a blob lands there too. */
-const NEAR = 5;
+const NEAR = NEAR_PAR;
 
 function verdict(score: number, par: number): string {
   if (score >= 85) return 'Cartographer grade.';
@@ -421,7 +420,7 @@ function ResultScreen({ s, onArchive, onToday, onState }: { s: DayState; onArchi
         </p>
         {!r.inHive && (
           <p className="text-[13px] mt-2 rounded-lg bg-line/60 px-3 py-2">
-            Yours did not beat par, so it is scored but kept out of the hive. Only drawings better than a plain {s.parKind} shape the map.
+            Yours did not beat par by more than {NEAR} points, so it is scored but kept out of the hive. Only drawings clearly better than a plain {s.parKind} shape the map.
           </p>
         )}
         {r.hivePlayers === 0 && (

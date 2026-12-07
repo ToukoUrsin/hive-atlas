@@ -1,7 +1,7 @@
 // Measures every number the README and the video use, and checks the game's invariants.
 // Build + run: npx vite build -c vite.node.config.ts && node web/measure.mjs > numbers.json
 import { CELLS, MIN_FILL, fillOf, boxMask, decodeStrokes, drawingMask, encodeStrokes, fromB64, normalize, ovalMask, scoreOf, scoreParts, toB64, type Stroke } from '../src/shared/geo';
-import { SHAPES, VOTE_FROM, parOf, places, recapText, rescoreAll, shapeForDay, start, submit, targetMask, dayState, vote } from '../src/server/core/game';
+import { SHAPES, VOTE_FROM, inHive, parOf, places, recapText, rescoreAll, shapeForDay, start, submit, targetMask, dayState, vote } from '../src/server/core/game';
 import { EPOCH, TIME_LIMIT_MS, tierOf } from '../src/shared/days';
 import filmDrawing from './film-drawing.json';
 import { memStore } from '../src/preview/memstore';
@@ -51,7 +51,9 @@ check('a drawing at or below par is scored but kept out of the hive', c.ok && !c
   const t = await submit(st, now, 'u6', 'fay', { day: 10, strokes: trace10, ms: 1 });
   check('a drawing above par goes into the hive', t.ok && t.state.reveal!.inHive && t.state.reveal!.hivePlayers === 1 && t.state.reveal!.players === 3);
   const rc = await recapText(st, 11);
-  check('recap counts only hive drawings and says how many stayed out', !!rc && rc.includes('3 players drew') && rc.includes('2 at or below par stayed out of the hive'));
+  check('recap counts only hive drawings and says how many stayed out', !!rc && rc.includes('3 players drew') && rc.includes('2 that did not beat par stayed out of the hive'));
+  const par10 = parOf(s10).par;
+  check('a score within 5 points of par is "on par" and stays out of the hive; 6 over goes in', !inHive(par10 + 5, s10) && inHive(par10 + 6, s10) && !inHive(par10, s10));
 }
 {
   // the clock on the server
@@ -170,6 +172,8 @@ const junk = SHAPES.map((s) => {
   return { id: s.id, over: worst - par };
 });
 const beat = junk.filter((j) => j.over > 0);
+const enter = junk.filter((j) => j.over > 5);
+check('a scribble, a zigzag or a page of parallel lines reaches the hive (beats par by more than 5) on at most 5% of the shapes', enter.length <= 0.05 * junk.length, `reaches the hive on ${enter.length} of ${junk.length}: ${enter.map((b) => b.id + ' +' + b.over).join(', ')}`);
 check('a scribble, a zigzag or a page of parallel lines does not beat par on at least 90% of the shapes (archipelagos and thin countries are the exceptions)', junk.length - beat.length >= 0.9 * junk.length, `beats par on ${beat.length} of ${junk.length}: ${beat.map((b) => b.id + ' +' + b.over).join(', ')}`);
 
 const pars = perShape.map((r) => r.par).sort((x, y) => x - y);

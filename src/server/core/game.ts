@@ -5,7 +5,7 @@ import {
   CELLS, EMOJI_KEY, GRID, boxMask, decodeStrokes, drawingMask, emojiCompare, encodeStrokes, fromB64, hiveMask,
   normalize, ovalMask, scoreOf, shapeMask, toB64, type ShapeDef, type Stroke,
 } from '../../shared/geo';
-import { TIME_LIMIT_MS, dayOf, labelOf, makeBallot, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
+import { NEAR_PAR, TIME_LIMIT_MS, dayOf, labelOf, makeBallot, makeSchedule, msUntilNextDay, tierOf, weekdayOf } from '../../shared/days';
 import type { ArchiveItem, DayState, GalleryItem, Reveal, ShapeInfo, VoteState } from '../../shared/api';
 
 export interface Store {
@@ -464,7 +464,7 @@ export async function recapText(st: Store, day: number): Promise<string | null> 
     return `${i + 1}. ${rec?.n ?? 'player'}: ${t.score}%`;
   });
   return [
-    `Yesterday's hive (#${prev}): ${n} ${n === 1 ? 'player' : 'players'} drew ${s.name} from memory${hn < n ? `; ${n - hn} at or below par stayed out of the hive` : ''}. Where at least half of the hive drew:`,
+    `Yesterday's hive (#${prev}): ${n} ${n === 1 ? 'player' : 'players'} drew ${s.name} from memory${hn < n ? `; ${n - hn} that did not beat par stayed out of the hive` : ''}. Where at least half of the hive drew:`,
     '',
     ...emojiCompare(mask, targetMask(s), 10, s.w / s.h).split('\n').map((l) => l + '  '),
     '',
@@ -490,12 +490,12 @@ async function pickedLine(st: Store, day: number, pl: Places): Promise<string[] 
 }
 
 /** Re-score plays stored before the current scoring (v1: area only) from their saved strokes. Idempotent. */
-/** A drawing that does no better than par (a plain oval or box) is scored but kept out of the hive, so junk cannot smear the crowd's map. */
+/** A drawing that does not beat par (a plain oval or box) by more than NEAR_PAR points is scored but kept out of the hive, so junk cannot smear the crowd's map. Same line as the "beat par" badge. */
 export function inHive(score: number, s: ShapeDef): boolean {
-  return score > parOf(s).par;
+  return score > parOf(s).par + NEAR_PAR;
 }
 
-/** drawings stacked in a day's hive: every saved play except those at or below par */
+/** drawings stacked in a day's hive: every saved play except those that did not beat par */
 async function hiveCount(st: Store, day: number): Promise<number> {
   const [n, out] = await Promise.all([st.get(`d:${day}:n`), st.get(`d:${day}:out`)]);
   return Math.max(0, Number(n ?? 0) - Number(out ?? 0));
