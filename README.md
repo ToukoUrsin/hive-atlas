@@ -7,7 +7,7 @@ Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is o
 - Play it on Reddit (public subreddit r/HiveAtlas, new post every midnight UTC): https://www.reddit.com/r/HiveAtlas/ (today's post: https://www.reddit.com/r/HiveAtlas/comments/1yewhrr/hive_atlas_7_draw_italy_from_memory/). Test subreddit used during the build: r/hive_atlas_dev.
 - App listing: https://developers.reddit.com/apps/hive-atlas
 - Web preview (same game logic, no Reddit login, its own small hive): https://hk-redditgameofday2026.fly.dev
-- Video (under 1 minute): (link added at submission). The drawing played in the video is scripted: a crude outline written as points from memory, not traced from the real outline (Italy: `tools/film-drawing.json`), drawn by an automated browser on the real public post at r/HiveAtlas and shown at 1.5x speed. That take scored 56, the same as `npm run measure` gives offline (`numbers.json`, `film_drawing`). The pinned recap of yesterday and the shared comment in the video were captured on the test subreddit r/hive_atlas_dev, where the game ran first.
+- Video (under 1 minute): https://youtu.be/-s8o3gkndiQ. The drawing played in the video is scripted: a crude outline written as points from memory, not traced from the real outline (Italy: `tools/film-drawing.json`), drawn by an automated browser on the real public post at r/HiveAtlas and shown at 1.5x speed. That take scored 56, the same as `npm run measure` gives offline (`numbers.json`, `film_drawing`). The pinned recap of yesterday and the shared comment in the video were captured on the test subreddit r/hive_atlas_dev, where the game ran first.
 
 ## How to play
 
