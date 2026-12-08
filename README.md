@@ -6,8 +6,8 @@ Hive Atlas is a daily game for Reddit, built on Devvit Web. Every day there is o
 
 - Play it on Reddit (public subreddit r/HiveAtlas, new post every midnight UTC): https://www.reddit.com/r/HiveAtlas/ (today's post: https://www.reddit.com/r/HiveAtlas/comments/1yfim5w/hive_atlas_8_draw_california_from_memory/). Test subreddit used during the build: r/hive_atlas_dev.
 - App listing: https://developers.reddit.com/apps/hive-atlas
-- Web preview (same game logic, no Reddit login, its own small hive): https://hk-redditgameofday2026.fly.dev
-- Video (under 1 minute): https://youtu.be/pUkr8QkAsEY. Filmed on the public r/HiveAtlas on 8 Dec 2026: the app posted #8 (California) at 00:00:09 UTC, the drawing was played on that post, and the pinned recap of #7 names the second player. The drawing is scripted, not drawn by hand: code simplified the real California outline to a handful of corners and added wobble (`tools/film-drawing-california.json`), and an automated browser played it on the post, shown at 1.25x speed. It scored 75. The plain-box par still (39%) comes from the test subreddit r/hive_atlas_dev. An earlier cut (https://youtu.be/-s8o3gkndiQ) played a crude Italy written by hand from memory (`tools/film-drawing.json`, 56).
+- Web preview (same game logic, no Reddit login, its own small hive and its own vote, so its daily place can differ from Reddit's): https://hk-redditgameofday2026.fly.dev
+- Video (under 1 minute): https://youtu.be/-s8o3gkndiQ. The drawing played in the video is scripted: a crude outline written as points from memory, not traced from the real outline (Italy: `tools/film-drawing.json`), drawn by an automated browser on the real public post at r/HiveAtlas and shown at 1.5x speed. That take scored 56, the same as `npm run measure` gives offline (`numbers.json`, `film_drawing`). The pinned recap of yesterday and the shared comment in the video were captured on the test subreddit r/hive_atlas_dev, where the game ran first.
 
 ## How to play
 
@@ -174,7 +174,7 @@ npm run measure      # vite build -c vite.node.config.ts && node web/measure.mjs
 ## What is real and what is not
 
 - Shapes are real outlines from Natural Earth 1:50m (public domain), simplified. Small islands are dropped (for example Corsica, Tasmania); the shape list shows what each puzzle contains.
-- Every player, drawing, score, streak, vote and hive count comes from real plays. Nothing is seeded. The test subreddit is new (2026-12-06), so its hive is still small.
+- Every player, drawing, score, streak, vote and hive count comes from real plays; nothing is seeded. The exception to say out loud: the builder's own plays on r/HiveAtlas #7 and #8 (u/ToukoUrsin) were scripted and sent by an automated browser for the video. #7 is a crude Italy written as points from memory (`tools/film-drawing.json`); #8 is the real California outline simplified by code to a handful of corners plus wobble (`tools/film-drawing-california.json`), so its 75% is not a from-memory score. The test subreddit is new (2026-12-06), so its hive is still small.
 - The web preview has its own in-memory hive that resets when the server restarts (a deploy); it is labelled as a preview and is not the Reddit game. Its visitors are cookies, not accounts, so each network address adds at most 10 drawings a day to its hive and leaderboard; later drawings are scored but not saved.
 
 ## Limits

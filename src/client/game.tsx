@@ -291,7 +291,7 @@ function verdict(score: number, par: number): string {
   if (score >= 70) return 'Anyone would recognise it.';
   if (score - par >= 10) return 'Clearly better than a blob.';
   if (score - par > NEAR) return 'Better than a blob.';
-  if (score > par) return 'Just past par. Beat it by ' + (NEAR + 1) + ' to join the hive.';
+  if (score > par) return 'On par. Beat it by ' + (NEAR + 1) + ' to join the hive.';
   if (score >= par - NEAR) return 'No better than a plain shape. The coastline is where the points are.';
   return 'A tough one. Tomorrow is a new place.';
 }
